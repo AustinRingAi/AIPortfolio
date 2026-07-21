@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💍 Pixel Wedding Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+/* ── Reset ── */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ─────────────────────────────────────────
+   THEMES
+───────────────────────────────────────── */
+/* Forest Vale — green/nature */
+[data-theme="forest"]{
+  --bg:#f0f7ea;--sidebar:#1a3d28;--sidebar2:#102818;--shover:#2a5438;
+  --card:#fff;--panel:#deefd0;--panel2:#c8e0b8;
+  --primary:#3a7850;--pl:#559870;--pd:#1a4030;
+  --accent:#e8b828;--accd:#b88a10;
+  --danger:#c03030;--text:#162814;--textm:#4a7040;
+  --border:#1a3d28;--shadow:#0c2016;
+  --hp:#48a848;--mp:#4898c8;--xp:#e8b828;
+  --pill-bg:rgba(255,255,255,.95);
+}
+/* Sakura Keep — pink/cherry */
+[data-theme="sakura"]{
+  --bg:#fef0f6;--sidebar:#560a28;--sidebar2:#380618;--shover:#701830;
+  --card:#fff;--panel:#fce0ee;--panel2:#f8c8e0;
+  --primary:#b02858;--pl:#d04878;--pd:#880a38;
+  --accent:#f8c030;--accd:#c09010;
+  --danger:#c02020;--text:#240810;--textm:#905068;
+  --border:#560a28;--shadow:#300610;
+  --hp:#c84878;--mp:#9060c0;--xp:#f8c030;
+  --pill-bg:rgba(255,255,255,.95);
+}
+/* Iron Guild — navy/gold */
+[data-theme="iron"]{
+  --bg:#eceae4;--sidebar:#1c2838;--sidebar2:#101820;--shover:#283848;
+  --card:#fff;--panel:#dcd8cc;--panel2:#ccc8ba;
+  --primary:#426080;--pl:#5e80a0;--pd:#28404e;
+  --accent:#c89018;--accd:#988010;
+  --danger:#a82828;--text:#181410;--textm:#505038;
+  --border:#1c2838;--shadow:#0c1018;
+  --hp:#488040;--mp:#4068a8;--xp:#c89018;
+  --pill-bg:rgba(255,255,255,.95);
+}
+
+/* ─────────────────────────────────────────
+   LAYOUT
+───────────────────────────────────────── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:212px;background:var(--sidebar);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;border-right:4px solid var(--shadow)}
+.main{flex:1;overflow-y:auto;background:var(--bg)}
+.content{padding:22px 26px;width:100%}
+
+/* ─────────────────────────────────────────
+   SIDEBAR
+───────────────────────────────────────── */
+.sb-logo{padding:20px 16px 16px;border-bottom:3px solid rgba(255,255,255,.1);text-align:center}
+.sb-ring{font-size:32px;display:block;margin-bottom:8px}
+.sb-title{font-family:'Press Start 2P',monospace;font-size:7px;color:rgba(255,255,255,.92);line-height:2.3;letter-spacing:.05em}
+.sb-nav{padding:12px 8px;flex:1}
+.nav-sec-lbl{font-family:'Press Start 2P',monospace;font-size:6px;color:rgba(255,255,255,.3);padding:10px 8px 5px;letter-spacing:.12em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 10px;cursor:pointer;color:rgba(255,255,255,.65);font-size:14px;font-weight:700;margin-bottom:2px;border:2px solid transparent;user-select:none}
+.nav-item:hover{background:var(--shover);color:#fff;border-color:rgba(255,255,255,.15)}
+.nav-item.on{background:var(--primary);color:#fff;border:2px solid rgba(255,255,255,.25);box-shadow:3px 3px 0 var(--shadow)}
+.nav-icon{font-size:17px;width:22px;text-align:center;flex-shrink:0}
+.sb-xp{padding:11px 14px;border-top:3px solid rgba(255,255,255,.08);background:var(--sidebar2)}
+.sb-xp-label{display:flex;justify-content:space-between;color:rgba(255,255,255,.7);font-size:12px;font-weight:800;margin-bottom:4px}
+.sb-xp-sub{font-family:'Press Start 2P',monospace;font-size:5px;color:rgba(255,255,255,.35);margin-bottom:7px}
+.sb-xp-track{height:10px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.18);overflow:hidden}
+.sb-xp-fill{height:100%;background:var(--xp);position:relative}
+.sb-xp-fill::after{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,.4)}
+.theme-row{display:flex}
+.theme-btn{flex:1;height:26px;border:none;cursor:pointer;border-right:2px solid rgba(255,255,255,.08);position:relative}
+.theme-btn:last-child{border-right:none}
+.theme-btn:hover{filter:brightness(1.25)}
+.theme-btn.on::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+
+/* ─────────────────────────────────────────
+   PHOTO HERO — primary feature
+───────────────────────────────────────── */
+.photo-hero{
+  position:relative;width:100%;height:400px;overflow:hidden;
+  border:4px solid var(--border);box-shadow:6px 6px 0 var(--shadow);
+  margin-bottom:16px;cursor:default;
+}
+/* Placeholder (no photo uploaded yet) */
+.photo-ph{
+  width:100%;height:100%;
+  background:linear-gradient(135deg,var(--sidebar) 0%,var(--primary) 100%);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;cursor:pointer;
+}
+.photo-ph::before{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.14) 1.5px,transparent 1.5px);
+  background-size:20px 20px;pointer-events:none;
+}
+.photo-ph-dec{
+  position:absolute;font-size:28px;color:rgba(255,255,255,.18);
+  pointer-events:none;user-select:none;
+}
+.photo-ph-box{
+  position:relative;z-index:1;text-align:center;
+  border:3px dashed rgba(255,255,255,.35);
+  padding:30px 56px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  background:rgba(0,0,0,.15);
+  backdrop-filter:blur(2px);
+}
+.photo-ph-icon{font-size:46px;opacity:.9}
+.photo-ph-title{font-family:'Press Start 2P',monospace;font-size:8px;color:#fff;line-height:2;letter-spacing:.04em;text-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.photo-ph-sub{font-size:14px;color:rgba(255,255,255,.65);font-weight:700}
+/* Photo when uploaded — drag to reposition */
+.photo-bg{position:absolute;inset:0;background-repeat:no-repeat;background-size:cover;cursor:move;transition:background-size .2s}
+/* Gradient overlay always shown */
+.photo-gradient{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,.75) 0%,rgba(0,0,0,.1) 55%,transparent 100%);
+  pointer-events:none;
+}
+/* Info overlay at bottom of photo */
+.photo-info{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:18px 22px;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  pointer-events:none;
+}
+.pi-left{}
+.pi-names{font-family:'Press Start 2P',monospace;font-size:10px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.7);margin-bottom:5px}
+.pi-date{font-size:15px;font-weight:800;color:rgba(255,255,255,.85);text-shadow:1px 1px 0 rgba(0,0,0,.6)}
+.pi-right{text-align:right}
+.pi-days-n{font-family:'Press Start 2P',monospace;font-size:34px;color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.6);line-height:1}
+.pi-days-l{font-family:'Press Start 2P',monospace;font-size:7px;color:rgba(255,255,255,.7);margin-top:5px}
+/* Upload / reposition overlay button */
+.photo-overlay-btn{
+  position:absolute;inset:0;background:transparent;border:none;cursor:pointer;width:100%;
+  z-index:1;
+}
+.photo-pill{
+  position:absolute;top:12px;right:12px;
+  background:var(--pill-bg);color:#222;
+  border:2px solid var(--border);
+  padding:5px 10px;
+  font-family:'Press Start 2P',monospace;font-size:6px;
+  display:flex;align-items:center;gap:6px;
+  box-shadow:3px 3px 0 var(--shadow);
+  opacity:0;pointer-events:none;transition:opacity .18s;
+  line-height:1.6;z-index:2;
+}
+.photo-hero:hover .photo-pill{opacity:1;pointer-events:auto}
+.photo-input{display:none}
+
+/* ─────────────────────────────────────────
+   PIXEL CARD
+───────────────────────────────────────── */
+.px-card{background:var(--card);border:3px solid var(--border);box-shadow:5px 5px 0 var(--shadow);margin-bottom:14px}
+.px-card-hd{background:var(--primary);border-bottom:3px solid var(--border);padding:9px 16px;display:flex;align-items:center;justify-content:space-between}
+.px-card-title{font-family:'Press Start 2P',monospace;font-size:8px;color:#fff;text-shadow:2px 2px 0 var(--pd);letter-spacing:.03em}
+.px-card-body{padding:16px}
+
+/* ─────────────────────────────────────────
+   STAT GRID
+───────────────────────────────────────── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat-card{background:var(--card);border:3px solid var(--border);box-shadow:4px 4px 0 var(--shadow);padding:14px 12px;text-align:center}
+.sc-icon{font-size:24px;display:block;margin-bottom:5px}
+.sc-val{font-size:28px;font-weight:900;color:var(--primary);display:block;margin-bottom:2px;line-height:1}
+.sc-lbl{font-size:12px;font-weight:700;color:var(--textm);line-height:1.5;margin-top:2px}
+
+/* ─────────────────────────────────────────
+   PIXEL PROGRESS BAR
+───────────────────────────────────────── */
+.bar-wrap{height:14px;background:rgba(0,0,0,.12);border:2px solid var(--border);overflow:hidden;position:relative}
+.bar-fill{height:100%;position:relative}
+.bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:rgba(255,255,255,.32)}
+/* Inline bar in cards */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.bar-lbl{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--text);min-width:36px}
+.bar-track{flex:1;height:16px;background:rgba(0,0,0,.1);border:2px solid var(--border);overflow:hidden;position:relative}
+.bar-track-fill{height:100%;position:relative}
+.bar-track-fill::after{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:rgba(255,255,255,.3)}
+.bar-val{font-size:13px;font-weight:800;color:var(--textm);min-width:82px;text-align:right}
+
+/* ─────────────────────────────────────────
+   QUEST CARDS
+───────────────────────────────────────── */
+.quest-list{display:flex;flex-direction:column;gap:7px}
+.quest-card{background:var(--card);border:2px solid var(--border);box-shadow:3px 3px 0 var(--shadow);padding:10px 13px;display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.quest-card:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--shadow)}
+.q-box{width:22px;height:22px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:1px}
+.q-done{background:var(--hp);color:#fff}
+.q-prog{background:var(--mp);color:#fff}
+.q-todo{background:var(--card)}
+.q-title{font-size:15px;font-weight:800;color:var(--text);line-height:1.3;flex:1}
+.q-meta{font-size:12px;color:var(--textm);margin-top:2px;font-weight:600}
+.q-priority{font-family:'Press Start 2P',monospace;font-size:6px;padding:3px 7px;border:2px solid;white-space:nowrap;flex-shrink:0;line-height:1.6}
+.q-high{border-color:#c03030;color:#c03030;background:#ffe8e8}
+.q-med{border-color:#a87800;color:#a87800;background:#fff8dc}
+.q-low{border-color:#388038;color:#388038;background:#eaffe8}
+.q-xp{font-family:'Press Start 2P',monospace;font-size:5px;color:var(--accd);text-align:right;margin-top:3px}
+
+/* ─────────────────────────────────────────
+   BUDGET
+───────────────────────────────────────── */
+.budget-row{margin-bottom:13px}
+.budget-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.budget-cat{font-size:15px;font-weight:800;color:var(--text)}
+.budget-amts{font-size:13px;font-weight:700;color:var(--textm)}
+
+/* ─────────────────────────────────────────
+   VENDORS
+───────────────────────────────────────── */
+.vendor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+.vendor-card{background:var(--card);border:3px solid var(--border);box-shadow:4px 4px 0 var(--shadow);overflow:hidden}
+.vendor-hd{background:var(--pd);padding:8px 13px;border-bottom:3px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.vendor-cat{font-family:'Press Start 2P',monospace;font-size:7px;color:rgba(255,255,255,.8)}
+.vendor-body{padding:12px}
+.vendor-name{font-size:15px;font-weight:900;color:var(--text);margin-bottom:8px;line-height:1.3}
+.vendor-info{font-size:13px;color:var(--textm);margin-bottom:3px;font-weight:600;display:flex;align-items:center;gap:5px}
+.vendor-note{font-size:13px;color:var(--textm);background:var(--panel);padding:6px 9px;border:2px solid var(--border);margin-top:9px;font-weight:600}
+.vendor-pay-lbl{font-family:'Press Start 2P',monospace;font-size:6px;color:var(--textm);display:flex;justify-content:space-between;margin-bottom:4px}
+
+/* ─────────────────────────────────────────
+   TABLE
+───────────────────────────────────────── */
+.px-table{width:100%;border-collapse:collapse;font-size:14px}
+.px-table th{font-family:'Press Start 2P',monospace;font-size:6px;background:var(--primary);color:#fff;padding:9px 12px;border-right:3px solid var(--pd);border-bottom:3px solid var(--border);text-align:left;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.px-table th:last-child{border-right:none}
+.px-table td{padding:9px 12px;border-bottom:2px solid var(--panel);border-right:1px solid var(--panel2);color:var(--text);vertical-align:middle;font-weight:600}
+.px-table td:last-child{border-right:none}
+.px-table tr:hover td{background:var(--panel)}
+.px-table tr:last-child td{border-bottom:none}
+
+/* ─────────────────────────────────────────
+   BADGES
+───────────────────────────────────────── */
+.px-badge{font-family:'Press Start 2P',monospace;font-size:6px;padding:3px 7px;border:2px solid;white-space:nowrap;display:inline-block;line-height:1.8}
+.bg-green{border-color:var(--hp);color:var(--hp);background:#e8ffe8}
+.bg-yellow{border-color:var(--accd);color:var(--accd);background:#fffae0}
+.bg-red{border-color:var(--danger);color:var(--danger);background:#ffe8e8}
+.bg-blue{border-color:var(--mp);color:var(--mp);background:#e8f0ff}
+.bg-purple{border-color:#7060b0;color:#7060b0;background:#f0e8ff}
+
+/* ─────────────────────────────────────────
+   TIMELINE
+───────────────────────────────────────── */
+.tl-item{display:flex;gap:11px;margin-bottom:11px;align-items:flex-start;position:relative}
+.tl-time{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--primary);min-width:72px;text-align:right;padding-top:5px;line-height:1.7}
+.tl-dot{width:16px;height:16px;background:var(--accent);border:3px solid var(--border);flex-shrink:0;margin-top:3px}
+.tl-line{position:absolute;left:83px;top:20px;bottom:-11px;width:3px;background:var(--pl);opacity:.4}
+.tl-body{flex:1;background:var(--card);border:2px solid var(--border);box-shadow:3px 3px 0 var(--shadow);padding:9px 12px}
+.tl-evt{font-size:15px;font-weight:800;color:var(--text);line-height:1.3}
+.tl-meta{display:flex;gap:8px;margin-top:5px;align-items:center;flex-wrap:wrap}
+.tl-who{font-size:12px;color:var(--textm);font-weight:700}
+.tl-tag{font-family:'Press Start 2P',monospace;font-size:5px;padding:2px 5px;border:2px solid var(--pl);color:var(--primary)}
+
+/* ─────────────────────────────────────────
+   SMALL PHOTO SLOTS (Settings)
+───────────────────────────────────────── */
+.photo-slot-sm{
+  height:190px;position:relative;overflow:hidden;
+  border:3px solid var(--border);cursor:pointer;background:var(--sidebar);
+}
+.photo-slot-sm-ph{
+  width:100%;height:100%;
+  background:linear-gradient(135deg,var(--sidebar),var(--primary));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;position:relative;overflow:hidden;
+}
+.photo-slot-sm-ph::before{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.1) 1.5px,transparent 1.5px);
+  background-size:18px 18px;
+}
+.photo-slot-sm-inner{position:relative;z-index:1;text-align:center}
+.photo-slot-sm-icon{font-size:28px;color:rgba(255,255,255,.7);display:block;margin-bottom:6px}
+.photo-slot-sm-lbl{font-family:'Press Start 2P',monospace;font-size:6px;color:rgba(255,255,255,.7);line-height:2}
+.photo-slot-overlay{
+  position:absolute;inset:0;background:transparent;
+  display:flex;align-items:center;justify-content:center;transition:background .18s;
+}
+.photo-slot-sm:hover .photo-slot-overlay{background:rgba(0,0,0,.48)}
+.photo-slot-pill{
+  background:var(--pill-bg);color:#222;border:2px solid var(--border);
+  padding:6px 12px;font-family:'Press Start 2P',monospace;font-size:6px;
+  opacity:0;transition:opacity .18s;box-shadow:3px 3px 0 var(--shadow);
+}
+.photo-slot-sm:hover .photo-slot-pill{opacity:1}
+
+/* ─────────────────────────────────────────
+   BUTTONS
+───────────────────────────────────────── */
+.px-btn{
+  font-family:'Press Start 2P',monospace;font-size:7px;
+  padding:9px 16px;border:3px solid var(--border);
+  box-shadow:4px 4px 0 var(--shadow);
+  background:var(--primary);color:#fff;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  text-shadow:1px 1px 0 var(--pd);white-space:nowrap;line-height:1.6;
+}
+.px-btn:hover{background:var(--pl)}
+.px-btn:active{transform:translate(4px,4px);box-shadow:none}
+.px-btn-sm{padding:6px 11px;font-size:6px}
+.px-btn-ghost{background:var(--card);color:var(--text);text-shadow:none;box-shadow:3px 3px 0 var(--shadow)}
+.px-btn-ghost:hover{background:var(--panel)}
+.px-btn-danger{background:var(--danger);text-shadow:none}
+.px-btn-danger:hover{filter:brightness(1.15)}
+
+/* ─────────────────────────────────────────
+   MODAL
+───────────────────────────────────────── */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:200}
+.modal{background:var(--card);border:4px solid var(--border);box-shadow:8px 8px 0 var(--shadow);max-width:480px;width:93%;max-height:90vh;overflow-y:auto}
+.modal-hd{background:var(--primary);border-bottom:3px solid var(--border);padding:11px 16px;display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-family:'Press Start 2P',monospace;font-size:9px;color:#fff;text-shadow:2px 2px 0 var(--pd)}
+.modal-body{padding:16px}
+
+/* ─────────────────────────────────────────
+   FORMS
+───────────────────────────────────────── */
+.fg{margin-bottom:12px}
+.fl{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--text);margin-bottom:5px;display:block;letter-spacing:.04em;line-height:2}
+.fi{width:100%;padding:8px 11px;border:3px solid var(--border);background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;outline:none;box-shadow:inset 2px 2px 0 rgba(0,0,0,.07)}
+.fi:focus{border-color:var(--primary);background:var(--card)}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ─────────────────────────────────────────
+   PAGE HEADER
+───────────────────────────────────────── */
+.page-hd{margin-bottom:18px}
+.page-eyebrow{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--pl);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.page-eyebrow::before,.page-eyebrow::after{content:'»';opacity:.65}
+.page-title{font-size:24px;font-weight:900;color:var(--text);letter-spacing:-.01em}
+
+/* ─────────────────────────────────────────
+   MISC
+───────────────────────────────────────── */
+.row{display:flex;align-items:center;gap:10px}
+.spacer{flex:1}
+.divider{border:none;border-top:3px solid var(--border);margin:14px 0}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--panel)}
+::-webkit-scrollbar-thumb{background:var(--primary);border:2px solid var(--border)}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fin{animation:fadein .18s ease}
+/* Portrait slot hover */
+div:hover>.portrait-hover-overlay{background:rgba(0,0,0,.45)!important}
+div:hover>.portrait-hover-overlay>.portrait-hover-pill{opacity:1!important}
+
+/* ─────────────────────────────────────────
+   PAGE PHOTO BANNER (uploadable, per page)
+───────────────────────────────────────── */
+.page-banner{
+  position:relative;width:100%;height:200px;overflow:hidden;
+  border:4px solid var(--border);box-shadow:6px 6px 0 var(--shadow);
+  margin-bottom:16px;cursor:pointer;
+}
+.page-banner-ph{
+  width:100%;height:100%;
+  background:linear-gradient(135deg,var(--sidebar) 0%,var(--primary) 100%);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.page-banner-ph::before{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.12) 1.5px,transparent 1.5px);
+  background-size:20px 20px;pointer-events:none;
+}
+.page-banner-img{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% auto;cursor:move;transition:background-size .2s}
+.page-banner.tall{height:400px}
+.page-banner-grad{
+  position:absolute;inset:0;
+  background:linear-gradient(to right,rgba(0,0,0,.6) 0%,rgba(0,0,0,.1) 55%,transparent 100%);
+  pointer-events:none;
+}
+.page-banner-text{position:absolute;bottom:0;left:0;right:0;padding:16px 20px;pointer-events:none}
+.page-banner-title{font-family:'Press Start 2P',monospace;font-size:9px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.5);line-height:2;letter-spacing:.03em}
+.page-banner-sub{font-size:13px;color:rgba(255,255,255,.75);font-weight:700;margin-top:4px}
+.page-banner-pill{
+  position:absolute;top:10px;right:10px;
+  background:var(--pill-bg);color:#222;
+  border:2px solid var(--border);
+  padding:4px 8px;font-family:'Press Start 2P',monospace;font-size:6px;
+  display:flex;align-items:center;gap:6px;
+  box-shadow:3px 3px 0 var(--shadow);
+  opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.page-banner:hover .page-banner-pill{opacity:1;pointer-events:auto}
+.zoom-btn{
+  background:rgba(0,0,0,.12);border:1px solid rgba(0,0,0,.2);
+  cursor:pointer;color:#333;font-family:'Press Start 2P',monospace;font-size:8px;
+  width:18px;height:18px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;line-height:1;padding:0;
+}
+.zoom-btn:hover{background:rgba(0,0,0,.22)}
+
+/* ─────────────────────────────────────────
+   TIPS BUTTON & MODAL
+───────────────────────────────────────── */
+.tips-btn{
+  background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);
+  width:26px;height:26px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Press Start 2P',monospace;font-size:9px;color:#fff;flex-shrink:0;
+}
+.tips-btn:hover{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.55)}
+.tips-btn-dark{
+  background:var(--panel);border:2px solid var(--border);
+  color:var(--textm);box-shadow:2px 2px 0 var(--shadow);
+}
+.tips-btn-dark:hover{background:var(--panel2)}
+.tips-item{display:flex;gap:10px;padding:10px 0;border-bottom:2px solid var(--panel);font-size:14px;font-weight:600;color:var(--text);line-height:1.55}
+.tips-item:last-child{border-bottom:none}
+.tips-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+
+/* ─────────────────────────────────────────
+   PIXEL CHECKBOX
+───────────────────────────────────────── */
+.px-cb{
+  width:20px;height:20px;border:3px solid var(--border);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;background:var(--card);box-shadow:2px 2px 0 var(--shadow);
+  transition:background .12s;
+}
+.px-cb.on{background:var(--hp);border-color:var(--border)}
+.px-cb-row{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+
+/* ─────────────────────────────────────────
+   SEATING CHART
+───────────────────────────────────────── */
+.seat-slider-row{
+  display:flex;align-items:center;gap:14px;margin-bottom:18px;
+  padding:12px 16px;background:var(--panel);border:3px solid var(--border);
+  box-shadow:4px 4px 0 var(--shadow);flex-wrap:wrap;
+}
+.seat-slider-lbl{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--text);white-space:nowrap}
+.seat-slider-val{font-family:'Press Start 2P',monospace;font-size:16px;color:var(--primary);min-width:24px;text-align:center}
+input[type=range]{accent-color:var(--primary)}
+.seat-hint{font-size:12px;color:var(--textm);font-weight:700;margin-left:auto}
+.seat-table-lbl{font-family:'Press Start 2P',monospace;font-size:6px;color:var(--textm);margin-top:4px;letter-spacing:.05em}
+.seat-guest-names{font-size:12px;color:var(--text);text-align:center;max-width:150px;line-height:1.5;font-weight:700}
+
+/* ─────────────────────────────────────────
+   CHART CONTAINERS
+───────────────────────────────────────── */
+.chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.chart-legend{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+.chart-legend-row{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}
+.chart-ldot{width:10px;height:10px;flex-shrink:0;border:2px solid rgba(0,0,0,.15)}
+
+/* ─────────────────────────────────────────
+   DIETARY TAGS
+───────────────────────────────────────── */
+.diet-tag{background:var(--panel);border:2px solid var(--border);box-shadow:3px 3px 0 var(--shadow);padding:10px 16px;text-align:center;display:inline-block}
+.diet-tag-n{font-size:20px;font-weight:900;color:var(--primary)}
+.diet-tag-l{font-size:11px;color:var(--textm);font-weight:700;margin-top:2px}
+
+/* ─────────────────────────────────────────
+   SEARCH BAR
+───────────────────────────────────────── */
+.search-bar{
+  display:flex;align-items:center;background:var(--card);
+  border:3px solid var(--border);box-shadow:3px 3px 0 var(--shadow);
+  padding:0 12px;gap:8px;
+}
+.search-bar input{
+  border:none;background:transparent;outline:none;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;
+  color:var(--text);flex:1;padding:8px 0;
+}
+.search-bar input::placeholder{color:var(--textm);opacity:.7}
+
+/* ─────────────────────────────────────────
+   SMALL ICON BUTTON
+───────────────────────────────────────── */
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--textm);font-size:13px;padding:3px 6px;border-radius:2px;transition:background .12s,color .12s;line-height:1}
+.icon-btn:hover{background:var(--panel2);color:var(--text)}
+
+/* ─────────────────────────────────────────
+   REGISTRY
+───────────────────────────────────────── */
+.reg-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+
+/* ─────────────────────────────────────────
+   DASHBOARD TWO-COLUMN LAYOUT
+───────────────────────────────────────── */
+.dash-layout{display:grid;grid-template-columns:1fr 296px;gap:18px;align-items:start}
+.dash-main{min-width:0;display:flex;flex-direction:column;gap:0}
+.dash-hq{
+  position:sticky;top:22px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.hq-card{
+  background:var(--card);border:4px solid var(--border);
+  box-shadow:5px 5px 0 var(--shadow);overflow:hidden;
+}
+.hq-card-hd{
+  background:var(--primary);padding:10px 14px;
+  border-bottom:3px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.hq-card-title{font-family:'Press Start 2P',monospace;font-size:7px;color:#fff;letter-spacing:.04em}
+.hq-card-body{padding:14px}
+.hq-countdown{
+  background:var(--primary);
+  padding:18px 14px;border-bottom:3px solid var(--border);
+  text-align:center;position:relative;overflow:hidden;
+}
+.hq-countdown::before{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.08) 1.5px,transparent 1.5px);
+  background-size:18px 18px;pointer-events:none;
+}
+.hq-cd-num{font-family:'Press Start 2P',monospace;font-size:48px;color:#fff;line-height:1;text-shadow:4px 4px 0 rgba(0,0,0,.25);position:relative;z-index:1}
+.hq-cd-lbl{font-family:'Press Start 2P',monospace;font-size:7px;color:rgba(255,255,255,.7);margin-top:7px;letter-spacing:.06em;position:relative;z-index:1}
+.hq-cd-names{font-size:13px;font-weight:900;color:#fff;margin-top:10px;opacity:.85;position:relative;z-index:1}
+.hq-cd-date{font-size:12px;color:rgba(255,255,255,.65);font-weight:700;margin-top:3px;position:relative;z-index:1}
+.hq-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.hq-bar-row:last-child{margin-bottom:0}
+.hq-bar-lbl{font-family:'Press Start 2P',monospace;font-size:6px;color:var(--textm);width:18px;flex-shrink:0;text-align:center}
+.hq-bar-val{font-size:11px;font-weight:800;color:var(--textm);white-space:nowrap;min-width:60px;text-align:right}
+.hq-quest-row{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 0;border-bottom:2px solid var(--panel);
+  cursor:pointer;
+}
+.hq-quest-row:last-child{border-bottom:none}
+.hq-quest-row:hover{opacity:.8}
+.hq-q-dot{width:8px;height:8px;flex-shrink:0;border:2px solid var(--border)}
+.hq-q-name{flex:1;font-size:12px;font-weight:700;color:var(--text);line-height:1.35;min-width:0}
+.hq-q-pri{font-family:'Press Start 2P',monospace;font-size:5px;padding:2px 5px;border:2px solid var(--border);flex-shrink:0}
+.hq-vendor-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px;font-weight:700;color:var(--text);border-bottom:1px solid var(--panel)}
+.hq-vendor-row:last-child{border-bottom:none}
+
+/* ─────────────────────────────────────────
+   STORY PHOTO SLOTS (Dashboard)
+───────────────────────────────────────── */
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.story-slot{
+  position:relative;height:220px;overflow:hidden;
+  border:4px solid var(--border);box-shadow:5px 5px 0 var(--shadow);
+  cursor:pointer;
+}
+.story-slot-ph{
+  width:100%;height:100%;
+  background:linear-gradient(145deg,var(--panel2) 0%,var(--panel) 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;pointer-events:none;
+}
+.story-slot-ph::before{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(0,0,0,.06) 1.5px,transparent 1.5px);
+  background-size:16px 16px;pointer-events:none;
+}
+.story-slot-img{position:absolute;inset:0;background-repeat:no-repeat;background-size:cover;cursor:move}
+.story-slot-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,rgba(0,0,0,.1) 55%,transparent 100%);pointer-events:none;}
+.story-slot-label{position:absolute;bottom:0;left:0;right:0;padding:14px 16px;pointer-events:none}
+.story-slot-title{font-family:'Press Start 2P',monospace;font-size:8px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.5);line-height:1.9;letter-spacing:.03em}
+.story-slot-pill{
+  position:absolute;top:8px;right:8px;
+  background:var(--pill-bg);color:#222;
+  border:2px solid var(--border);
+  padding:4px 9px;font-family:'Press Start 2P',monospace;font-size:6px;
+  display:flex;align-items:center;gap:5px;
+  box-shadow:3px 3px 0 var(--shadow);
+  opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.story-slot:hover .story-slot-pill{opacity:1;pointer-events:auto}
+
+/* ─────────────────────────────────────────
+   SEATING CARD GRID
+───────────────────────────────────────── */
+.seat-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.seat-card{
+  border:3px solid var(--border);box-shadow:4px 4px 0 var(--shadow);
+  background:var(--card);display:flex;flex-direction:column;gap:0;overflow:hidden;
+}
+.seat-card-hd{
+  background:var(--primary);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:3px solid var(--border);
+}
+.seat-card-num{font-family:'Press Start 2P',monospace;font-size:8px;color:#fff;letter-spacing:.05em}
+.seat-card-body{padding:12px;display:flex;flex-direction:column;gap:9px}
+.seat-card-svg{display:flex;justify-content:center}
+.seat-card-fill{font-size:12px;font-weight:800;color:var(--textm);text-align:center}
+.seat-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--panel);border:2px solid var(--border);
+  padding:3px 8px;font-size:12px;font-weight:700;color:var(--text);
+  box-shadow:2px 2px 0 var(--shadow);margin:2px;
+}
+.seat-chip-x{background:none;border:none;cursor:pointer;color:var(--textm);font-size:13px;padding:0 0 0 2px;line-height:1;}
+.seat-chip-x:hover{color:var(--danger)}
+.seat-add-btn{
+  background:var(--panel);border:2px dashed var(--border);cursor:pointer;
+  color:var(--primary);font-family:'Press Start 2P',monospace;font-size:7px;
+  padding:7px;text-align:center;width:100%;box-shadow:none;
+  transition:background .12s;
+}
+.seat-add-btn:hover{background:var(--panel2)}
+.seat-add-dropdown{
+  position:absolute;top:100%;left:0;right:0;z-index:100;
+  background:var(--card);border:3px solid var(--border);box-shadow:5px 5px 0 var(--shadow);
+  max-height:180px;overflow-y:auto;
+}
+.seat-add-opt{
+  padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:var(--text);
+  border-bottom:1px solid var(--panel);
+}
+.seat-add-opt:hover{background:var(--panel2)}
+
+@media(max-width:720px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;height:auto}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .photo-hero{height:260px}
+  .vendor-grid{grid-template-columns:1fr}
+  .dash-layout{grid-template-columns:1fr}
+  .story-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useMemo,useCallback}=React;
+
+/* ── helpers ── */
+const $n=(n)=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+const days=(dt)=>Math.max(0,Math.ceil((new Date(dt)-new Date())/86400000));
+const fmt=(dt)=>dt?new Date(dt+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
+const uid=()=>Date.now()+Math.random().toString(36).slice(2);
+
+const THEMES=[
+  {id:'forest', label:'Forest Vale',  c:['#3a7850','#deefd0','#f0f7ea']},
+  {id:'sakura', label:'Sakura Keep',  c:['#b02858','#fce0ee','#fef0f6']},
+  {id:'iron',   label:'Iron Guild',   c:['#426080','#dcd8cc','#eceae4']},
+];
+
+/* ── Default embedded photos (filled with base64 when user provides image files) ── */
+const DEFAULT_PHOTOS={
+  hero:     null,   // main hero banner — pixel art wedding scene
+  story1:   null,   // OUR STORY card
+  story2:   null,   // OUR ADVENTURE card
+  budget:   null,   // treasury banner — pixel art treasure chest
+  registry: null,   // gift chest banner
+  timeline: null,
+  settings: null,
+  guests:   null,
+  vendors:  null,
+  quests:   null,
+};
+/* Default zoom levels (%) — tuned per-image once files are provided */
+const DEFAULT_ZOOM={
+  hero:     100,
+  story1:   100,
+  story2:   100,
+  budget:   100,
+  registry: 100,
+  timeline: 100,
+  settings: 100,
+  guests:   100,
+  vendors:  100,
+  quests:   100,
+};
+
+/* Hardcoded hex palettes for Chart.js (canvas ignores CSS vars) */
+const CC={
+  forest:['#3a7850','#48a848','#e8b828','#4898c8','#559870','#c8e0b8','#1a4030','#deefd0'],
+  sakura:['#b02858','#c84878','#f8c030','#9060c0','#d04878','#f8c8e0','#880a38','#fce0ee'],
+  iron:  ['#426080','#488040','#c89018','#4068a8','#5e80a0','#ccc8ba','#28404e','#dcd8cc'],
+};
+const CP={forest:'#3a7850',sakura:'#b02858',iron:'#426080'};
+const CPD={forest:'#1a4030',sakura:'#880a38',iron:'#28404e'};
+const RSVP_CC={
+  forest:['#48a848','#e8b828','#c03030'],
+  sakura:['#c84878','#f8c030','#c02020'],
+  iron:  ['#488040','#c89018','#a82828'],
+};
+
+/* ── XP system ── */
+function getXP(tasks){
+  const done=tasks.filter(t=>t.status==='Done').length;
+  const total=tasks.length;
+  const xp=done*50;
+  const xpPerLevel=200;
+  const level=Math.floor(xp/xpPerLevel)+1;
+  const xpPct=(xp%xpPerLevel)/xpPerLevel*100;
+  return{done,total,level,xpPct,xp};
+}
+
+/* ── Photo upload helper ── */
+function resizeAndStore(file,key,setData){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=1600;
+      let w=img.width,h=img.height;
+      if(w>MAX||h>MAX){if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+      const cv=document.createElement('canvas');
+      cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      const url=cv.toDataURL('image/jpeg',0.85);
+      setData(d=>({...d,photos:{...(d.photos||{}),[key]:url}}));
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── Pixel Bar ── */
+function Bar({pct,color,height=14}){
+  return(
+    <div className="bar-wrap" style={{height}}>
+      <div className="bar-fill" style={{width:`${Math.min(100,Math.max(0,pct))}%`,background:color||'var(--hp)'}}/>
+    </div>
+  );
+}
+
+/* ── Donut Chart (Chart.js) ── */
+function Donut({data,labels,colors,center,sub,size=148}){
+  const ref=useRef(null),ch=useRef(null);
+  useEffect(()=>{
+    if(!ref.current)return;
+    if(ch.current){ch.current.destroy();ch.current=null;}
+    ch.current=new Chart(ref.current,{
+      type:'doughnut',
+      data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:3,borderColor:'#000000',hoverOffset:5}]},
+      options:{
+        responsive:false,cutout:'70%',
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw}`}}},
+        animation:{duration:600}
+      }
+    });
+    return()=>{if(ch.current){ch.current.destroy();ch.current=null;}};
+  },[JSON.stringify(data),JSON.stringify(colors)]);
+  return(
+    <div style={{position:'relative',width:size,height:size,flexShrink:0}}>
+      <canvas ref={ref} width={size} height={size}/>
+      {center&&(
+        <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',pointerEvents:'none'}}>
+          <div style={{fontSize:17,fontWeight:900,color:'var(--text)',lineHeight:1}}>{center}</div>
+          {sub&&<div style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)',marginTop:5,textTransform:'uppercase',letterSpacing:'.05em'}}>{sub}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Bar Chart (Chart.js) ── */
+function BarC({cats,budgets,actuals,theme}){
+  const ref=useRef(null),ch=useRef(null);
+  useEffect(()=>{
+    if(!ref.current)return;
+    if(ch.current){ch.current.destroy();ch.current=null;}
+    const c1=(CP[theme]||'#3a7850')+'88';
+    const c2=(CPD[theme]||'#1a4030')+'cc';
+    ch.current=new Chart(ref.current,{
+      type:'bar',
+      data:{labels:cats,datasets:[
+        {label:'Budget',data:budgets,backgroundColor:c1,borderRadius:0,barPercentage:.65},
+        {label:'Actual',data:actuals,backgroundColor:c2,borderRadius:0,barPercentage:.65},
+      ]},
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:10,family:'Nunito'},boxWidth:10,padding:10}}},
+        scales:{
+          x:{grid:{display:false},ticks:{font:{size:9},maxRotation:40}},
+          y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:9},callback:v=>'$'+(v/1000).toFixed(0)+'k'}},
+        },
+        animation:{duration:500}
+      }
+    });
+    return()=>{if(ch.current){ch.current.destroy();ch.current=null;}};
+  },[JSON.stringify(cats),JSON.stringify(budgets),JSON.stringify(actuals),theme]);
+  return <canvas ref={ref}/>;
+}
+
+/* ── Story Photo Slot (Dashboard memory cards) ── */
+function StoryPhotoSlot({data,setData,photoKey,label}){
+  const fileRef=useRef(null);
+  const moveRef=useRef(false);
+  const dragRef=useRef({on:false,startX:0,startY:0,px:50,py:50});
+  const photo=data.photos?.[photoKey] || DEFAULT_PHOTOS[photoKey];
+  const xPos=data.photos?.[photoKey+'X']??50;
+  const yPos=data.photos?.[photoKey+'Y']??50;
+  const zoom=data.photos?.[photoKey+'Zoom']??DEFAULT_ZOOM[photoKey]??100;
+  const adjustZoom=delta=>setData(d=>({...d,photos:{...(d.photos||{}),[photoKey+'Zoom']:Math.max(50,Math.min(200,(d.photos?.[photoKey+'Zoom']??DEFAULT_ZOOM[photoKey]??100)+delta))}}));
+
+  const onMouseDown=e=>{
+    if(!photo)return;
+    e.preventDefault();
+    moveRef.current=false;
+    const dr=dragRef.current;
+    dr.on=true;dr.startX=e.clientX;dr.startY=e.clientY;dr.px=xPos;dr.py=yPos;
+    const move=ev=>{
+      moveRef.current=true;
+      const nx=Math.max(0,Math.min(100,dr.px-(ev.clientX-dr.startX)*0.15));
+      const ny=Math.max(0,Math.min(100,dr.py-(ev.clientY-dr.startY)*0.15));
+      setData(d=>({...d,photos:{...(d.photos||{}),[photoKey+'X']:nx,[photoKey+'Y']:ny}}));
+    };
+    const up=()=>{dr.on=false;window.removeEventListener('mousemove',move);window.removeEventListener('mouseup',up);};
+    window.addEventListener('mousemove',move);
+    window.addEventListener('mouseup',up);
+  };
+  const handleClick=()=>{
+    if(moveRef.current){moveRef.current=false;return;}
+    fileRef.current.click();
+  };
+
+  return(
+    <div className="story-slot" onMouseDown={photo?onMouseDown:undefined} onClick={!photo?()=>fileRef.current.click():undefined}>
+      {photo?(
+        <>
+          <div className="story-slot-img" style={{backgroundImage:`url(${photo})`,backgroundPosition:`${xPos}% ${yPos}%`,backgroundSize:`${zoom}% auto`}}/>
+          <div className="story-slot-grad"/>
+          <div className="story-slot-label">
+            <div className="story-slot-title">{label}</div>
+          </div>
+          <div className="story-slot-pill" onClick={e=>{e.stopPropagation();handleClick();}}>
+            <button className="zoom-btn" onClick={e=>{e.stopPropagation();adjustZoom(-10);}}>−</button>
+            <button className="zoom-btn" onClick={e=>{e.stopPropagation();adjustZoom(+10);}}>+</button>
+            <span style={{borderLeft:'1px solid rgba(0,0,0,.15)',paddingLeft:5}}>⤢ Drag · Change</span>
+          </div>
+        </>
+      ):(
+        <div className="story-slot-ph">
+          <span style={{fontSize:32,opacity:.5,position:'relative',zIndex:1}}>📷</span>
+          <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:7,color:'var(--textm)',textAlign:'center',lineHeight:2,position:'relative',zIndex:1}}>{label}</div>
+          <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)',opacity:.6,position:'relative',zIndex:1}}>CLICK TO UPLOAD</div>
+        </div>
+      )}
+      <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}}
+        onChange={e=>resizeAndStore(e.target.files[0],photoKey,setData)}/>
+    </div>
+  );
+}
+
+/* ── Page Photo Banner (uploadable header for each page) ── */
+function PageBanner({data,setData,photoKey,title,sub,tall=false,locked=false}){
+  const fileRef=useRef(null);
+  const moveRef=useRef(false);
+  const dragRef=useRef({on:false,startX:0,startY:0,px:50,py:50});
+  // locked: prefer baked-in DEFAULT_PHOTOS, fall back to data.photos (set via inject helper)
+  // editable: prefer user-uploaded data.photos, fall back to DEFAULT_PHOTOS
+  const photo=locked ? (DEFAULT_PHOTOS[photoKey]||data.photos?.[photoKey]) : (data.photos?.[photoKey]||DEFAULT_PHOTOS[photoKey]);
+  const xPos=locked?50:(data.photos?.[photoKey+'X']??50);
+  const yPos=locked?50:(data.photos?.[photoKey+'Y']??50);
+  const zoom=locked?(DEFAULT_ZOOM[photoKey]??100):(data.photos?.[photoKey+'Zoom']??DEFAULT_ZOOM[photoKey]??100);
+  const adjustZoom=delta=>setData(d=>({...d,photos:{...(d.photos||{}),[photoKey+'Zoom']:Math.max(50,Math.min(200,(d.photos?.[photoKey+'Zoom']??DEFAULT_ZOOM[photoKey]??100)+delta))}}));
+
+  const onMouseDown=e=>{
+    if(!photo||locked)return;
+    e.preventDefault();
+    moveRef.current=false;
+    const dr=dragRef.current;
+    dr.on=true;dr.startX=e.clientX;dr.startY=e.clientY;dr.px=xPos;dr.py=yPos;
+    const move=ev=>{
+      moveRef.current=true;
+      const nx=Math.max(0,Math.min(100,dr.px-(ev.clientX-dr.startX)*0.12));
+      const ny=Math.max(0,Math.min(100,dr.py-(ev.clientY-dr.startY)*0.12));
+      setData(d=>({...d,photos:{...(d.photos||{}),[photoKey+'X']:nx,[photoKey+'Y']:ny}}));
+    };
+    const up=()=>{dr.on=false;window.removeEventListener('mousemove',move);window.removeEventListener('mouseup',up);};
+    window.addEventListener('mousemove',move);
+    window.addEventListener('mouseup',up);
+  };
+  const handleClick=()=>{
+    if(moveRef.current){moveRef.current=false;return;}
+    fileRef.current.click();
+  };
+
+  return(
+    <div className={`page-banner${tall?' tall':''}`}
+      onMouseDown={(!locked&&photo)?onMouseDown:undefined}
+      onClick={(!locked&&!photo)?()=>fileRef.current.click():undefined}>
+      {photo?(
+        <>
+          <div className="page-banner-img" style={{backgroundImage:`url(${photo})`,backgroundPosition:`${xPos}% ${yPos}%`,backgroundSize:`${zoom}% auto`}}/>
+          <div className="page-banner-grad"/>
+          <div className="page-banner-text">
+            <div className="page-banner-title">{title}</div>
+            <div className="page-banner-sub">{sub}</div>
+          </div>
+          {!locked&&(
+            <div className="page-banner-pill" onClick={e=>{e.stopPropagation();handleClick();}}>
+              <button className="zoom-btn" onClick={e=>{e.stopPropagation();adjustZoom(-10);}}>−</button>
+              <button className="zoom-btn" onClick={e=>{e.stopPropagation();adjustZoom(+10);}}>+</button>
+              <span style={{borderLeft:'1px solid rgba(0,0,0,.15)',paddingLeft:6}}>⤢ Drag · Click to change</span>
+            </div>
+          )}
+        </>
+      ):(
+        !locked&&(
+          <div className="page-banner-ph" onClick={()=>fileRef.current?.click()}>
+            <div style={{position:'relative',zIndex:1,textAlign:'center'}}>
+              <div style={{fontSize:36,opacity:.7,marginBottom:10}}>📷</div>
+              <div className="page-banner-title">{title}</div>
+              <div className="page-banner-sub">{sub}</div>
+              <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'rgba(255,255,255,.45)',marginTop:12}}>CLICK TO UPLOAD PHOTO</div>
+            </div>
+          </div>
+        )
+      )}
+      {!locked&&<input ref={fileRef} type="file" accept="image/*" style={{display:'none'}}
+        onChange={e=>resizeAndStore(e.target.files[0],photoKey,setData)}/>}
+    </div>
+  );
+}
+
+/* ── Tips Modal ── */
+const PAGE_TIPS={
+  dashboard:[
+    {icon:'📷',text:'Click the hero photo area to upload your own wedding photo — then drag to reposition it.'},
+    {icon:'📊',text:'The spending donut and RSVP chart update live as you add expenses and guests.'},
+    {icon:'⚔️',text:'Click any active quest in the dashboard to advance it to the next status.'},
+    {icon:'💑',text:'The portrait slot beside the stats card accepts a second photo — great for a couple shot.'},
+  ],
+  quests:[
+    {icon:'✅',text:'Click the checkbox box on any quest to cycle its status: Todo → In Progress → Done.'},
+    {icon:'✏️',text:'Click the pencil on any quest to edit its details, due date, or priority.'},
+    {icon:'🔴',text:'Quests sort by priority then due date — High priority incomplete quests rise to the top.'},
+    {icon:'⭐',text:'Each completed quest earns +50 XP. Level up every 200 XP!'},
+  ],
+  budget:[
+    {icon:'📊',text:'The bar chart compares your planned budget vs actual spending for each category.'},
+    {icon:'✏️',text:'Click "Category Budgets" to edit your planned budget for each spending category.'},
+    {icon:'✓',text:'Mark expenses as "Paid" to track cash flow vs what is still outstanding.'},
+    {icon:'💡',text:'Click the pencil on any expense row to edit or correct it.'},
+  ],
+  vendors:[
+    {icon:'✏️',text:'Click the pencil on any vendor card to edit their details or update payment amounts.'},
+    {icon:'🏷️',text:'Use status badges — Inquired → Pending → Booked → Paid — to track each stage.'},
+    {icon:'💸',text:'The payment progress bars show how much you have paid vs the total contracted.'},
+    {icon:'🔍',text:'Use the category filter buttons to focus on one type of vendor at a time.'},
+  ],
+  guests:[
+    {icon:'🪑',text:'Assign table numbers to guests in the table above, then scroll down for the visual Seating Chart.'},
+    {icon:'🖱️',text:'In the Seating Chart: drag names between tables, or click a seat to view guest details.'},
+    {icon:'✏️',text:'Click the pencil on any guest row to edit their info, RSVP, or table assignment.'},
+    {icon:'🔄',text:'Use the RSVP filter + search bar to quickly find and manage specific guests.'},
+  ],
+  timeline:[
+    {icon:'🕐',text:'Events auto-sort chronologically when you add or edit them.'},
+    {icon:'🎨',text:'Each category (Ceremony, Reception, Beauty...) shows a different colored dot.'},
+    {icon:'✏️',text:'Click the pencil icon on any event to edit its time, description, or category.'},
+    {icon:'📷',text:'Upload a photo to the banner at the top to personalize this page.'},
+  ],
+  registry:[
+    {icon:'🎁',text:'Check "Received" when a gift arrives — the totals update automatically.'},
+    {icon:'💌',text:'Check "Thank-You" after sending a note — the counter tracks how many are pending.'},
+    {icon:'💰',text:'The "Gifts Received Value" stat adds up all received gifts for your records.'},
+    {icon:'✏️',text:'Click the pencil on any row to edit an item — update who gifted it when it arrives.'},
+  ],
+  settings:[
+    {icon:'💾',text:'"Download Backup" saves a JSON file with all your data — keep it somewhere safe!'},
+    {icon:'📤',text:'"Restore from Backup" loads a previously saved JSON backup file.'},
+    {icon:'📅',text:'The calendar highlights your wedding day and shows your planning milestones.'},
+    {icon:'🎨',text:'Switch between three color themes anytime — all your data is preserved.'},
+  ],
+};
+function TipsModal({tab,onClose,onDisable}){
+  const tips=PAGE_TIPS[tab]||[];
+  return(
+    <div className="moverlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal" style={{maxWidth:440}}>
+        <div className="modal-hd">
+          <span className="modal-title">? PAGE TIPS</span>
+          <button className="px-btn px-btn-sm px-btn-ghost" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          {tips.map((t,i)=>(
+            <div key={i} className="tips-item">
+              <span className="tips-icon">{t.icon}</span>
+              <span>{t.text}</span>
+            </div>
+          ))}
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:14,paddingTop:12,borderTop:'3px solid var(--panel)'}}>
+            <button onClick={onDisable} style={{background:'none',border:'none',cursor:'pointer',color:'var(--textm)',fontSize:12,padding:0,fontFamily:'Nunito',textDecoration:'underline',textUnderlineOffset:2}}>Don't show automatically</button>
+            <button className="px-btn px-btn-sm" onClick={onClose}>Got it ✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Seating Chart Card Grid ── */
+function SeatingChart({guests,seatsPerTable,onSeatsChange,onMoveGuest}){
+  const [openDropdown,setOpenDropdown]=useState(null); // table number with open + dropdown
+  const dropRef=useRef(null);
+
+  // close dropdown on outside click
+  useEffect(()=>{
+    const h=e=>{if(dropRef.current&&!dropRef.current.contains(e.target))setOpenDropdown(null);};
+    document.addEventListener('mousedown',h);
+    return()=>document.removeEventListener('mousedown',h);
+  },[]);
+
+  const tables=useMemo(()=>{
+    const max=guests.reduce((m,g)=>Math.max(m,g.table||0),0);
+    if(!max)return[];
+    const map={};
+    for(let i=1;i<=max;i++) map[i]=[];
+    guests.filter(g=>g.table>0).forEach(g=>{if(map[g.table])map[g.table].push(g);});
+    return Object.entries(map).map(([t,gs])=>({table:Number(t),guests:gs}));
+  },[guests]);
+
+  const unassigned=guests.filter(g=>!g.table||g.table===0);
+
+  if(!tables.length) return(
+    <div style={{textAlign:'center',padding:'28px 0',color:'var(--textm)',fontFamily:"'Press Start 2P',monospace",fontSize:7,lineHeight:2.8}}>
+      ASSIGN TABLE NUMBERS<br/>TO GUESTS ABOVE TO BEGIN
+    </div>
+  );
+
+  // SVG table visualization
+  const TableSVG=({filled,capacity,isHighlight})=>{
+    const TR=34,SR=10,OR=TR+SR+7,SZ=(OR+SR+8)*2;
+    return(
+      <svg width={SZ} height={SZ}>
+        {/* outer glow ring when highlighted */}
+        {isHighlight&&<circle cx={SZ/2} cy={SZ/2} r={TR+8} fill="none" stroke="var(--accent)" strokeWidth={3} strokeDasharray="5 3" opacity={.7}/>}
+        {/* table surface - pixel art stepped circle approximation */}
+        <circle cx={SZ/2} cy={SZ/2} r={TR+2} fill="var(--border)" stroke="var(--border)" strokeWidth={0}/>
+        <circle cx={SZ/2} cy={SZ/2} r={TR} fill={isHighlight?'var(--accent)':'var(--primary)'} stroke="var(--border)" strokeWidth={3}/>
+        {/* table label */}
+        <text x={SZ/2} y={SZ/2-7} textAnchor="middle" fontSize={7} fontWeight={700} fill="rgba(255,255,255,.7)" fontFamily="'Press Start 2P',monospace">TABLE</text>
+        <text x={SZ/2} y={SZ/2+14} textAnchor="middle" fontSize={18} fontWeight={900} fill="#fff" fontFamily="'Press Start 2P',monospace">
+          {filled}/{capacity}
+        </text>
+        {/* seat circles */}
+        {Array.from({length:capacity}).map((_,i)=>{
+          const angle=(i/capacity)*2*Math.PI-Math.PI/2;
+          const cx=SZ/2+Math.cos(angle)*OR,cy=SZ/2+Math.sin(angle)*OR;
+          const seated=i<filled;
+          return(
+            <g key={i}>
+              <rect x={cx-SR} y={cy-SR} width={SR*2} height={SR*2} rx={2}
+                fill={seated?'var(--hp)':'var(--card)'}
+                stroke={seated?'var(--border)':'var(--panel2)'}
+                strokeWidth={2}/>
+              {seated&&<text x={cx} y={cy+1} textAnchor="middle" dominantBaseline="middle" fontSize={9} fill="#fff" fontFamily="Nunito,sans-serif" fontWeight={900}>♥</text>}
+            </g>
+          );
+        })}
+      </svg>
+    );
+  };
+
+  return(
+    <div>
+      {/* Global seats-per-table slider */}
+      <div className="seat-slider-row">
+        <span className="seat-slider-lbl">DEFAULT SEATS:</span>
+        <input type="range" min={2} max={20} value={seatsPerTable} style={{flex:1,minWidth:80}} onChange={e=>onSeatsChange(Number(e.target.value))}/>
+        <span className="seat-slider-val">{seatsPerTable}</span>
+        <span className="seat-hint">Default capacity for all tables</span>
+      </div>
+
+      <div className="seat-card-grid">
+        {tables.map(({table,guests:tg})=>{
+          const filled=tg.reduce((s,g)=>s+g.count,0);
+          const pct=seatsPerTable>0?Math.min(100,filled/seatsPerTable*100):0;
+          const barColor=pct>=100?'var(--danger)':pct>75?'var(--accd)':'var(--hp)';
+          const isOpen=openDropdown===table;
+          return(
+            <div key={table} className="seat-card">
+              {/* Card header */}
+              <div className="seat-card-hd">
+                <span className="seat-card-num">TABLE {table}</span>
+                <button
+                  style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,.7)',fontSize:16,lineHeight:1,padding:'0 2px'}}
+                  title="Clear table"
+                  onClick={()=>{if(window.confirm(`Clear all guests from Table ${table}?`))tg.forEach(g=>onMoveGuest(g.id,0));}}
+                >×</button>
+              </div>
+              <div className="seat-card-body">
+                {/* SVG visualization */}
+                <div className="seat-card-svg">
+                  <TableSVG filled={filled} capacity={seatsPerTable} isHighlight={false}/>
+                </div>
+
+                {/* Fill bar */}
+                <div>
+                  <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+                    <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)'}}>SEATS FILLED</span>
+                    <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:7,color:barColor}}>{filled}/{seatsPerTable}</span>
+                  </div>
+                  <Bar pct={pct} color={barColor} height={9}/>
+                </div>
+
+                {/* Guest chips */}
+                <div style={{minHeight:28}}>
+                  {tg.map(g=>(
+                    <span key={g.id} className="seat-chip">
+                      👤 {g.name.split('&')[0].trim().split(' ')[0]}
+                      {g.count>1&&<sup style={{fontSize:9,fontWeight:900}}> ×{g.count}</sup>}
+                      <button className="seat-chip-x" title="Remove from table" onClick={()=>onMoveGuest(g.id,0)}>×</button>
+                    </span>
+                  ))}
+                  {tg.length===0&&<div style={{fontSize:12,color:'var(--textm)',fontWeight:700,textAlign:'center',padding:'4px 0'}}>— empty —</div>}
+                </div>
+
+                {/* + Guest button */}
+                {unassigned.length>0&&(
+                  <div style={{position:'relative'}} ref={isOpen?dropRef:null}>
+                    <button className="seat-add-btn" onClick={()=>setOpenDropdown(isOpen?null:table)}>
+                      + SEAT GUEST
+                    </button>
+                    {isOpen&&(
+                      <div className="seat-add-dropdown">
+                        {unassigned.map(g=>(
+                          <div key={g.id} className="seat-add-opt" onClick={()=>{onMoveGuest(g.id,table);setOpenDropdown(null);}}>
+                            {g.name} {g.count>1&&`(×${g.count})`}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Unassigned guests summary */}
+      {unassigned.length>0&&(
+        <div style={{marginTop:16,padding:'12px 16px',background:'var(--panel)',border:'2px dashed var(--border)',display:'flex',flexWrap:'wrap',gap:8,alignItems:'center'}}>
+          <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)',marginRight:4}}>UNASSIGNED:</span>
+          {unassigned.map(g=>(
+            <span key={g.id} className="seat-chip" style={{opacity:.75}}>{g.name.split(' ')[0]}</span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────
+   PHOTO HERO — the star of the dashboard
+──────────────────────────────────────────────────── */
+function PhotoHero({data,setData,locked=false}){
+  const fileRef=useRef(null);
+  const dragRef=useRef({dragging:false,startY:0,startX:0,startPY:50,startPX:50});
+  const movedRef=useRef(false);
+  // locked: prefer baked-in DEFAULT_PHOTOS.hero, fall back to data.photos (inject helper)
+  const heroPhoto=locked ? (DEFAULT_PHOTOS.hero||data.photos?.hero) : (data.photos?.hero||DEFAULT_PHOTOS.hero);
+  const yPos=locked?50:(data.photos?.heroY??50);
+  const xPos=locked?50:(data.photos?.heroX??50);
+  const heroZoom=locked?(DEFAULT_ZOOM.hero??100):(data.photos?.heroZoom??DEFAULT_ZOOM.hero);
+  const adjustHeroZoom=delta=>setData(d=>({...d,photos:{...(d.photos||{}),heroZoom:Math.max(50,Math.min(200,(d.photos?.heroZoom??DEFAULT_ZOOM.hero)+delta))}}));
+  const d=days(data.weddingDate);
+  const wDate=new Date(data.weddingDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  const onMouseDown=(e)=>{
+    if(!heroPhoto||locked)return;
+    e.preventDefault();
+    movedRef.current=false;
+    const dr=dragRef.current;
+    dr.dragging=true;dr.startY=e.clientY;dr.startX=e.clientX;
+    dr.startPY=yPos;dr.startPX=xPos;
+    const move=(ev)=>{
+      if(!dr.dragging)return;
+      movedRef.current=true;
+      const newY=Math.max(0,Math.min(100,dr.startPY-(ev.clientY-dr.startY)*0.2));
+      const newX=Math.max(0,Math.min(100,dr.startPX-(ev.clientX-dr.startX)*0.2));
+      setData(d=>({...d,photos:{...(d.photos||{}),heroY:newY,heroX:newX}}));
+    };
+    const up=()=>{
+      dr.dragging=false;
+      window.removeEventListener('mousemove',move);
+      window.removeEventListener('mouseup',up);
+    };
+    window.addEventListener('mousemove',move);
+    window.addEventListener('mouseup',up);
+  };
+
+  const handleClick=(e)=>{
+    if(movedRef.current){movedRef.current=false;return;}
+    fileRef.current.click();
+  };
+
+  const DEC_POS=[
+    {top:'12%',left:'8%'},{top:'20%',left:'88%'},{top:'60%',left:'5%'},
+    {top:'75%',left:'92%'},{top:'35%',left:'92%'},{top:'8%',left:'50%'},
+  ];
+  const DECS=['♥','✦','♦','★','♥','✦'];
+
+  return(
+    <div className="photo-hero" onMouseDown={(!locked&&heroPhoto)?onMouseDown:undefined}>
+      {heroPhoto?(
+        <>
+          <div className="photo-bg" style={{backgroundImage:`url(${heroPhoto})`,backgroundPosition:`${xPos}% ${yPos}%`,backgroundSize:`${heroZoom}% auto`}}/>
+          <div className="photo-gradient"/>
+          <div className="photo-info">
+            <div className="pi-left">
+              <div className="pi-names">{data.partner1} ♥ {data.partner2}</div>
+              <div className="pi-date">{wDate}</div>
+            </div>
+            <div className="pi-right">
+              <div className="pi-days-n">{d}</div>
+              <div className="pi-days-l">DAYS TO GO</div>
+            </div>
+          </div>
+          {!locked&&<><div className="photo-pill">
+            <button className="zoom-btn" onClick={e=>{e.stopPropagation();adjustHeroZoom(-10);}}>−</button>
+            <button className="zoom-btn" onClick={e=>{e.stopPropagation();adjustHeroZoom(+10);}}>+</button>
+            <span style={{borderLeft:'1px solid rgba(0,0,0,.15)',paddingLeft:6}}>⤢ Drag · Click to change</span>
+          </div>
+          <button className="photo-overlay-btn" onClick={handleClick} style={{cursor:'move'}}/></>}
+        </>
+      ):(
+        <div className="photo-ph" onClick={!locked?()=>fileRef.current.click():undefined}>
+          {DECS.map((d,i)=>(
+            <span key={i} className="photo-ph-dec" style={{top:DEC_POS[i].top,left:DEC_POS[i].left}}>{d}</span>
+          ))}
+          <div className="photo-ph-box">
+            <span className="photo-ph-icon">📷</span>
+            <div className="photo-ph-title">UPLOAD YOUR<br/>WEDDING PHOTO</div>
+            <div className="photo-ph-sub">Your pixel art moment goes here</div>
+            {!locked&&<button className="px-btn px-btn-sm" style={{marginTop:4}} onClick={e=>{e.stopPropagation();fileRef.current.click();}}>
+              CHOOSE PHOTO
+            </button>}
+          </div>
+          {/* Info overlay even on placeholder */}
+          <div className="photo-info" style={{pointerEvents:'none'}}>
+            <div className="pi-left">
+              <div className="pi-names" style={{color:'rgba(255,255,255,.8)'}}>{data.partner1} ♥ {data.partner2}</div>
+              <div className="pi-date" style={{color:'rgba(255,255,255,.6)'}}>{wDate}</div>
+            </div>
+            <div className="pi-right">
+              <div className="pi-days-n" style={{fontSize:28}}>{d}</div>
+              <div className="pi-days-l">DAYS TO GO</div>
+            </div>
+          </div>
+        </div>
+      )}
+      {!locked&&<input ref={fileRef} type="file" accept="image/*" className="photo-input"
+        onChange={e=>resizeAndStore(e.target.files[0],'hero',setData)}/>}
+    </div>
+  );
+}
+
+/* ── Small Photo Slot (for Settings page) ── */
+function PhotoSlotSm({photo,label,photoKey,setData}){
+  const fileRef=useRef(null);
+  return(
+    <div className="photo-slot-sm" onClick={()=>fileRef.current.click()}>
+      {photo?(
+        <img src={photo} alt={label} style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+      ):(
+        <div className="photo-slot-sm-ph">
+          <div className="photo-slot-sm-inner">
+            <span className="photo-slot-sm-icon">📷</span>
+            <div className="photo-slot-sm-lbl">{label}</div>
+          </div>
+        </div>
+      )}
+      <div className="photo-slot-overlay">
+        <div className="photo-slot-pill">
+          {photo?'📷 Change Photo':'📷 Upload Photo'}
+        </div>
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}}
+        onChange={e=>resizeAndStore(e.target.files[0],photoKey,setData)}/>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   INITIAL DATA
+───────────────────────────────────────── */
+const INIT={
+  weddingDate:'2026-09-12',partner1:'Emma',partner2:'James',totalBudget:35000,
+  photos:{},
+  vendors:[
+    {id:1,cat:'Venue',name:'The Garden Estate',contact:'Sarah Collins',email:'events@gardenest.com',phone:'555-0101',contracted:8000,paid:4000,status:'Booked',notes:'Tables & chairs, parking for 120'},
+    {id:2,cat:'Photography',name:'Lumière Studios',contact:'Claire Dubois',email:'hello@lumiere.com',phone:'555-0102',contracted:4500,paid:1500,status:'Booked',notes:'Full day + engagement session'},
+    {id:3,cat:'Catering',name:'The Bloom Kitchen',contact:'Marco Vitelli',email:'marco@bloom.co',phone:'555-0103',contracted:7200,paid:2000,status:'Booked',notes:'Tasting scheduled June 3rd'},
+    {id:4,cat:'Florals',name:'Petal & Stem Co.',contact:'Lily Park',email:'lily@petalstem.com',phone:'555-0104',contracted:3000,paid:500,status:'Booked',notes:'Eucalyptus & white rose theme'},
+    {id:5,cat:'Music / DJ',name:'Sunset Sounds',contact:'Alex Rivera',email:'alex@sunset.com',phone:'555-0105',contracted:1800,paid:600,status:'Booked',notes:'Cocktail hour playlist approved'},
+    {id:6,cat:'Hair & Makeup',name:'Bridal Beauty Bar',contact:'Natasha Kim',email:'n.kim@bridal.com',phone:'555-0106',contracted:1200,paid:400,status:'Booked',notes:'Trial booked for August 2nd'},
+    {id:7,cat:'Cake',name:'Sweet Ceremony Cakes',contact:'Jen Moore',email:'jen@sweet.com',phone:'555-0107',contracted:800,paid:200,status:'Booked',notes:'4-tier vanilla lemon elderflower'},
+    {id:8,cat:'Officiant',name:'Rev. Anna Whitfield',contact:'Anna Whitfield',email:'anna@words.com',phone:'555-0108',contracted:600,paid:300,status:'Booked',notes:'Ceremony script in progress'},
+    {id:9,cat:'Videography',name:'Golden Hour Films',contact:'Tom Lawrence',email:'tom@golden.film',phone:'555-0109',contracted:3500,paid:0,status:'Pending',notes:'Contract pending signature'},
+    {id:10,cat:'Invitations',name:'Paper & Pine Designs',contact:'Olivia Strand',email:'hi@paperpine.co',phone:'555-0110',contracted:450,paid:450,status:'Paid',notes:'Suite fully delivered'},
+  ],
+  expenses:[
+    {id:1,cat:'Venue',desc:'Venue deposit',amount:4000,date:'2025-11-10',paid:true},
+    {id:2,cat:'Photography',desc:'Photographer retainer',amount:1500,date:'2025-12-01',paid:true},
+    {id:3,cat:'Catering',desc:'Catering deposit',amount:2000,date:'2026-01-15',paid:true},
+    {id:4,cat:'Florals',desc:'Floral deposit',amount:500,date:'2026-02-01',paid:true},
+    {id:5,cat:'Music / DJ',desc:'DJ deposit',amount:600,date:'2026-02-10',paid:true},
+    {id:6,cat:'Invitations',desc:'Invitation suite',amount:450,date:'2026-03-01',paid:true},
+    {id:7,cat:'Hair & Makeup',desc:'Makeup deposit',amount:400,date:'2026-03-15',paid:true},
+    {id:8,cat:'Cake',desc:'Cake deposit',amount:200,date:'2026-04-01',paid:true},
+    {id:9,cat:'Officiant',desc:'Officiant deposit',amount:300,date:'2026-04-10',paid:true},
+    {id:10,cat:'Attire',desc:'Wedding dress',amount:2800,date:'2026-01-20',paid:true},
+    {id:11,cat:'Attire',desc:'Alterations (final)',amount:350,date:'2026-08-01',paid:false},
+    {id:12,cat:'Rings',desc:'Wedding bands',amount:1800,date:'2026-05-01',paid:true},
+    {id:13,cat:'Transportation',desc:'Limo service',amount:800,date:'2026-09-12',paid:false},
+    {id:14,cat:'Misc',desc:'Wedding favors',amount:380,date:'2026-07-01',paid:false},
+    {id:15,cat:'Videography',desc:'Videographer retainer',amount:1200,date:'2026-05-15',paid:false},
+  ],
+  budgets:{Venue:8500,Photography:5000,Catering:7500,Florals:3200,'Music / DJ':2000,'Hair & Makeup':1400,Cake:900,Officiant:700,Videography:3500,Invitations:500,Attire:3500,Rings:2000,Transportation:1000,Misc:500},
+  guests:[
+    {id:1,name:'Margaret & Robert Chen',count:2,rsvp:'Confirmed',dietary:'None',table:1,side:'Both'},
+    {id:2,name:'Sophie Williams',count:1,rsvp:'Confirmed',dietary:'Vegetarian',table:2,side:'Bride'},
+    {id:3,name:'Thomas & Claire Davis',count:2,rsvp:'Confirmed',dietary:'None',table:1,side:'Groom'},
+    {id:4,name:'Dr. Patricia Reynolds',count:1,rsvp:'Confirmed',dietary:'Gluten-free',table:3,side:'Bride'},
+    {id:5,name:'Oliver & Mei Tanaka',count:2,rsvp:'Confirmed',dietary:'None',table:4,side:'Both'},
+    {id:6,name:'Charlotte Brooks',count:1,rsvp:'Pending',dietary:'Vegan',table:0,side:'Bride'},
+    {id:7,name:'Ethan & Grace Foster',count:2,rsvp:'Confirmed',dietary:'None',table:5,side:'Groom'},
+    {id:8,name:'Isabelle Laurent',count:1,rsvp:'Confirmed',dietary:'Nut allergy',table:2,side:'Bride'},
+    {id:9,name:'William & Ana Rodriguez',count:2,rsvp:'Confirmed',dietary:'None',table:6,side:'Groom'},
+    {id:10,name:'Audrey Fleming',count:1,rsvp:'Declined',dietary:'None',table:0,side:'Bride'},
+    {id:11,name:'Nathan & Julia Park',count:2,rsvp:'Pending',dietary:'Halal',table:0,side:'Both'},
+    {id:12,name:'Vivienne Cross',count:1,rsvp:'Confirmed',dietary:'None',table:3,side:'Bride'},
+    {id:13,name:'Sebastian & Clara Hunt',count:3,rsvp:'Confirmed',dietary:'None',table:7,side:'Groom'},
+    {id:14,name:'Lily & James Moore',count:2,rsvp:'Confirmed',dietary:'Vegetarian',table:4,side:'Both'},
+    {id:15,name:'Alexander Webb',count:1,rsvp:'Pending',dietary:'None',table:0,side:'Groom'},
+  ],
+  tasks:[
+    {id:1,task:'Book venue',cat:'Venue',priority:'High',status:'Done',due:'2025-11-01',who:'Emma'},
+    {id:2,task:'Hire photographer',cat:'Photography',priority:'High',status:'Done',due:'2025-12-01',who:'Emma'},
+    {id:3,task:'Book caterer',cat:'Catering',priority:'High',status:'Done',due:'2026-01-15',who:'James'},
+    {id:4,task:'Order wedding dress',cat:'Attire',priority:'High',status:'Done',due:'2026-01-20',who:'Emma'},
+    {id:5,task:'Send save-the-dates',cat:'Stationery',priority:'High',status:'Done',due:'2026-02-01',who:'Emma'},
+    {id:6,task:'Book florist',cat:'Florals',priority:'High',status:'Done',due:'2026-02-01',who:'Emma'},
+    {id:7,task:'Hire DJ',cat:'Music',priority:'Medium',status:'Done',due:'2026-02-10',who:'James'},
+    {id:8,task:'Send formal invitations',cat:'Stationery',priority:'High',status:'Done',due:'2026-03-01',who:'Emma'},
+    {id:9,task:'Schedule hair & makeup trial',cat:'Beauty',priority:'Medium',status:'Done',due:'2026-03-15',who:'Emma'},
+    {id:10,task:'Purchase wedding rings',cat:'Rings',priority:'High',status:'Done',due:'2026-05-01',who:'Both'},
+    {id:11,task:'Book honeymoon flights & hotel',cat:'Honeymoon',priority:'High',status:'In Progress',due:'2026-05-20',who:'James'},
+    {id:12,task:'Sign videographer contract',cat:'Videography',priority:'Medium',status:'In Progress',due:'2026-05-30',who:'James'},
+    {id:13,task:'Finalize guest seating chart',cat:'Guests',priority:'High',status:'Not Started',due:'2026-07-01',who:'Emma'},
+    {id:14,task:'Order wedding favors',cat:'Misc',priority:'Medium',status:'Not Started',due:'2026-07-15',who:'Both'},
+    {id:15,task:'Dress alterations appointment',cat:'Attire',priority:'High',status:'Not Started',due:'2026-08-01',who:'Emma'},
+    {id:16,task:'Final catering tasting & headcount',cat:'Catering',priority:'High',status:'Not Started',due:'2026-08-15',who:'James'},
+    {id:17,task:'Confirm all vendor arrival times',cat:'Vendors',priority:'High',status:'Not Started',due:'2026-08-25',who:'Both'},
+    {id:18,task:'Write personal vows',cat:'Ceremony',priority:'High',status:'In Progress',due:'2026-09-01',who:'Both'},
+    {id:19,task:'Final dress fitting',cat:'Attire',priority:'High',status:'Not Started',due:'2026-09-05',who:'Emma'},
+    {id:20,task:'Prepare ceremony programs',cat:'Stationery',priority:'Medium',status:'Not Started',due:'2026-09-05',who:'Emma'},
+    {id:21,task:'Send thank-you notes',cat:'Post-Wedding',priority:'Medium',status:'Not Started',due:'2026-10-12',who:'Both'},
+  ],
+  timeline:[
+    {id:1,time:'7:00 AM',evt:'Bridal party hair & makeup begins',who:'Emma + Bridesmaids',cat:'Beauty'},
+    {id:2,time:'9:00 AM',evt:'Photographer arrives — getting ready shots',who:'Lumière Studios',cat:'Photo'},
+    {id:3,time:'10:30 AM',evt:'Bride into wedding dress',who:'Emma + family',cat:'Attire'},
+    {id:4,time:'11:30 AM',evt:'First look photos',who:'Emma & James',cat:'Photo'},
+    {id:5,time:'12:00 PM',evt:'Guest arrival begins',who:'Ushers',cat:'Ceremony'},
+    {id:6,time:'1:00 PM',evt:'Ceremony begins',who:'All guests',cat:'Ceremony'},
+    {id:7,time:'1:50 PM',evt:'Ceremony ends — just married! 💍',who:'Everyone',cat:'Ceremony'},
+    {id:8,time:'2:00 PM',evt:'Cocktail hour & couple portraits',who:'Couple + Guests',cat:'Reception'},
+    {id:9,time:'3:30 PM',evt:'Guests seated for reception dinner',who:'Ushers',cat:'Reception'},
+    {id:10,time:'4:00 PM',evt:'Grand entrance & first dance',who:'Emma & James',cat:'Reception'},
+    {id:11,time:'4:20 PM',evt:'Welcome toasts',who:'MOH + Best Man',cat:'Reception'},
+    {id:12,time:'4:40 PM',evt:'Dinner service',who:'Catering team',cat:'Catering'},
+    {id:13,time:'6:00 PM',evt:'Cake cutting',who:'Emma & James',cat:'Reception'},
+    {id:14,time:'6:30 PM',evt:'Open dancing floor',who:'All guests',cat:'Music'},
+    {id:15,time:'9:00 PM',evt:'Bouquet toss',who:'Emma',cat:'Reception'},
+    {id:16,time:'10:00 PM',evt:'Last dance & sparkler send-off',who:'All',cat:'Reception'},
+    {id:17,time:'10:30 PM',evt:'Venue closes — end of night',who:'Venue staff',cat:'Venue'},
+  ],
+  registry:[
+    {id:1,item:'KitchenAid Stand Mixer',store:'Williams Sonoma',price:449,gifted:true,thankYou:true,giftedBy:'Margaret Chen'},
+    {id:2,item:'Dyson V15 Vacuum',store:'Best Buy',price:699,gifted:true,thankYou:false,giftedBy:'Thomas Davis'},
+    {id:3,item:'Nespresso Machine',store:'Amazon',price:229,gifted:false,thankYou:false,giftedBy:''},
+    {id:4,item:'Lodge Cast Iron Set',store:'Amazon',price:89,gifted:true,thankYou:true,giftedBy:'Sophie Williams'},
+    {id:5,item:'Silk Duvet Set (King)',store:'Brooklinen',price:359,gifted:false,thankYou:false,giftedBy:''},
+    {id:6,item:'Vitamix Blender',store:'Williams Sonoma',price:549,gifted:false,thankYou:false,giftedBy:''},
+    {id:7,item:'Instant Pot Duo',store:'Target',price:99,gifted:true,thankYou:true,giftedBy:'Vivienne Cross'},
+    {id:8,item:'Linen Towel Set',store:'Pottery Barn',price:149,gifted:false,thankYou:false,giftedBy:''},
+    {id:9,item:'Honeymoon Fund',store:'Zola',price:200,gifted:true,thankYou:false,giftedBy:'Oliver & Mei Tanaka'},
+    {id:10,item:'Smart Home Hub',store:'Best Buy',price:199,gifted:false,thankYou:false,giftedBy:''},
+  ],
+  seatsPerTable:8,
+};
+
+/* ── Portrait Photo Slot (Dashboard) ── */
+function PortraitSlot({data,setData}){
+  const fileRef=useRef(null);
+  const portrait=data.photos?.portrait;
+  return(
+    <div style={{
+      width:148,height:148,flexShrink:0,
+      border:'3px solid var(--border)',
+      boxShadow:'4px 4px 0 var(--shadow)',
+      background:'var(--sidebar)',
+      position:'relative',overflow:'hidden',cursor:'pointer',
+    }} onClick={()=>fileRef.current.click()}>
+      {portrait?(
+        <img src={portrait} alt="Portrait" style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+      ):(
+        <div style={{
+          width:'100%',height:'100%',
+          background:'linear-gradient(160deg,var(--sidebar),var(--primary))',
+          display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+          gap:8,position:'relative',overflow:'hidden',minHeight:100,
+        }}>
+          <div style={{position:'absolute',inset:0,backgroundImage:'radial-gradient(circle,rgba(255,255,255,.1) 1.5px,transparent 1.5px)',backgroundSize:'18px 18px'}}/>
+          <span style={{fontSize:28,position:'relative',zIndex:1,opacity:.8}}>👫</span>
+          <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'rgba(255,255,255,.7)',textAlign:'center',lineHeight:2,position:'relative',zIndex:1}}>
+            PORTRAIT<br/>PHOTO
+          </div>
+        </div>
+      )}
+      <div style={{
+        position:'absolute',inset:0,background:'transparent',
+        display:'flex',alignItems:'center',justifyContent:'center',
+        transition:'background .18s',
+      }} className="portrait-hover-overlay">
+        <div style={{
+          background:'var(--pill-bg)',color:'#222',border:'2px solid var(--border)',
+          padding:'5px 10px',fontFamily:"'Press Start 2P',monospace",fontSize:6,
+          opacity:0,transition:'opacity .18s',boxShadow:'3px 3px 0 var(--shadow)',
+          textAlign:'center',lineHeight:2,
+        }} className="portrait-hover-pill">
+          {portrait?'CHANGE':'UPLOAD'}
+        </div>
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}}
+        onChange={e=>resizeAndStore(e.target.files[0],'portrait',setData)}/>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   DASHBOARD
+───────────────────────────────────────── */
+function Dashboard({data,setData,theme,onTips}){
+  const totalSpent=data.expenses.reduce((s,e)=>s+e.amount,0);
+  const budgetPct=totalSpent/data.totalBudget*100;
+  const {done,total,level,xpPct}=getXP(data.tasks);
+  const conf=data.guests.reduce((s,g)=>g.rsvp==='Confirmed'?s+g.count:s,0);
+  const pend=data.guests.reduce((s,g)=>g.rsvp==='Pending'?s+g.count:s,0);
+  const decl=data.guests.reduce((s,g)=>g.rsvp==='Declined'?s+g.count:s,0);
+  const totG=conf+pend+decl;
+  const booked=data.vendors.filter(v=>v.status==='Booked'||v.status==='Paid').length;
+  const upcoming=data.tasks.filter(t=>t.status!=='Done').sort((a,b)=>{
+    const p={High:0,Medium:1,Low:2};
+    return(p[a.priority]||1)-(p[b.priority]||1)||(new Date(a.due)-new Date(b.due));
+  }).slice(0,6);
+  const catTot={};
+  data.expenses.forEach(e=>{catTot[e.cat]=(catTot[e.cat]||0)+e.amount;});
+  const topCats=Object.keys(catTot).sort((a,b)=>catTot[b]-catTot[a]).slice(0,7);
+  const themeCC=CC[theme]||CC.forest;
+  const rsvpCC=RSVP_CC[theme]||RSVP_CC.forest;
+
+  const [editNames,setEditNames]=useState(false);
+  const [nf,setNf]=useState({p1:data.partner1,p2:data.partner2});
+
+  const toggleTask=(id)=>setData(d=>({...d,tasks:d.tasks.map(t=>{
+    const n={'Not Started':'In Progress','In Progress':'Done','Done':'Not Started'};
+    return t.id===id?{...t,status:n[t.status]||'Not Started'}:t;
+  })}));
+
+  const wDate=new Date(data.weddingDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const daysLeft=days(data.weddingDate);
+  const bookedVendors=data.vendors.filter(v=>v.status==='Booked'||v.status==='Paid');
+  const PRI_COLOR={High:'var(--danger)',Medium:'var(--accd)',Low:'var(--hp)'};
+
+  return(
+    <div className="fin">
+      {/* Full-width hero always spans both columns */}
+      <PhotoHero data={data} setData={setData} locked/>
+
+      {/* Two-column layout below hero */}
+      <div className="dash-layout">
+
+        {/* ── LEFT MAIN COLUMN ── */}
+        <div className="dash-main">
+
+          {/* Stat grid */}
+          <div className="stat-grid">
+            <div className="stat-card">
+              <span className="sc-icon">💰</span>
+              <span className="sc-val" style={{fontSize:20}}>{$n(totalSpent)}</span>
+              <span className="sc-lbl">of {$n(data.totalBudget)}<br/>spent</span>
+            </div>
+            <div className="stat-card">
+              <span className="sc-icon">⚔️</span>
+              <span className="sc-val">{done}/{total}</span>
+              <span className="sc-lbl">quests<br/>complete</span>
+            </div>
+            <div className="stat-card">
+              <span className="sc-icon">🛡️</span>
+              <span className="sc-val">{booked}/{data.vendors.length}</span>
+              <span className="sc-lbl">allies<br/>secured</span>
+            </div>
+            <div className="stat-card">
+              <span className="sc-icon">👥</span>
+              <span className="sc-val">{conf}/{totG}</span>
+              <span className="sc-lbl">fellowship<br/>confirmed</span>
+            </div>
+          </div>
+
+          {/* Donut charts */}
+          <div className="chart-pair">
+            <div className="px-card" style={{marginBottom:0}}>
+              <div className="px-card-hd">
+                <span className="px-card-title">💰 SPENDING</span>
+                <button className="tips-btn" onClick={onTips}>?</button>
+              </div>
+              <div className="px-card-body">
+                <div style={{display:'flex',alignItems:'flex-start',gap:14}}>
+                  <Donut data={topCats.map(k=>catTot[k])} labels={topCats} colors={themeCC} center={$n(totalSpent)} sub="spent"/>
+                  <div className="chart-legend">
+                    {topCats.map((k,i)=>(
+                      <div key={k} className="chart-legend-row">
+                        <div className="chart-ldot" style={{background:themeCC[i]}}/>
+                        <span style={{flex:1,fontSize:12}}>{k}</span>
+                        <span style={{fontWeight:900,fontSize:12}}>{$n(catTot[k])}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="px-card" style={{marginBottom:0}}>
+              <div className="px-card-hd"><span className="px-card-title">👥 RSVP</span></div>
+              <div className="px-card-body">
+                <div style={{display:'flex',alignItems:'flex-start',gap:14}}>
+                  <Donut data={[conf,pend,decl]} labels={['Confirmed','Pending','Declined']} colors={rsvpCC} center={totG} sub="invited"/>
+                  <div style={{flex:1}}>
+                    {[{l:'Confirmed',v:conf,c:rsvpCC[0]},{l:'Pending',v:pend,c:rsvpCC[1]},{l:'Declined',v:decl,c:rsvpCC[2]}].map(r=>(
+                      <div key={r.l} style={{marginBottom:11}}>
+                        <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+                          <div style={{display:'flex',alignItems:'center',gap:6,fontSize:13,fontWeight:700}}>
+                            <div style={{width:10,height:10,background:r.c,border:'2px solid rgba(0,0,0,.15)'}}/>
+                            {r.l}
+                          </div>
+                          <strong style={{fontSize:13}}>{r.v}</strong>
+                        </div>
+                        <Bar pct={totG?r.v/totG*100:0} color={r.c} height={10}/>
+                      </div>
+                    ))}
+                    <div style={{fontSize:12,color:'var(--textm)',paddingTop:8,borderTop:'2px solid var(--panel)',fontWeight:700}}>
+                      Cost/head: <strong style={{color:'var(--text)'}}>{conf?$n(Math.round(totalSpent/conf)):'-'}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Story photo pair */}
+          <div className="story-grid">
+            <StoryPhotoSlot data={data} setData={setData} photoKey="story1" label="OUR STORY"/>
+            <StoryPhotoSlot data={data} setData={setData} photoKey="story2" label="OUR ADVENTURE"/>
+          </div>
+
+        </div>{/* end dash-main */}
+
+        {/* ── RIGHT HQ PANEL ── */}
+        <div className="dash-hq">
+
+          {/* Countdown */}
+          <div className="hq-card">
+            <div className="hq-countdown">
+              <div className="hq-cd-num">{daysLeft>0?daysLeft:daysLeft===0?'🎉':'✓'}</div>
+              <div className="hq-cd-lbl">{daysLeft>0?'DAYS TO GO':daysLeft===0?'TODAY!':'MARRIED!'}</div>
+              <div className="hq-cd-names">{data.partner1} ♥ {data.partner2}</div>
+              <div className="hq-cd-date">{wDate}</div>
+            </div>
+            {/* Budget HP + Planning XP */}
+            <div className="hq-card-body" style={{borderBottom:'3px solid var(--border)'}}>
+              <div className="hq-bar-row">
+                <span className="hq-bar-lbl">HP</span>
+                <div className="bar-track" style={{flex:1}}>
+                  <div className="bar-track-fill" style={{width:`${Math.max(0,100-budgetPct)}%`,background:'var(--hp)'}}/>
+                </div>
+                <span className="hq-bar-val">{$n(data.totalBudget-totalSpent)}</span>
+              </div>
+              <div className="hq-bar-row">
+                <span className="hq-bar-lbl">XP</span>
+                <div className="bar-track" style={{flex:1}}>
+                  <div className="bar-track-fill" style={{width:`${xpPct}%`,background:'var(--xp)'}}/>
+                </div>
+                <span className="hq-bar-val">Lv {level} · {done}/{total}</span>
+              </div>
+            </div>
+            {/* Portrait slot */}
+            <div style={{padding:'12px 14px',borderBottom:'3px solid var(--border)',display:'flex',justifyContent:'center'}}>
+              <PortraitSlot data={data} setData={setData}/>
+            </div>
+          </div>
+
+          {/* Active Quests panel */}
+          <div className="hq-card">
+            <div className="hq-card-hd">
+              <span className="hq-card-title">⚔ ACTIVE QUESTS</span>
+            </div>
+            <div className="hq-card-body" style={{padding:'8px 14px'}}>
+              {upcoming.slice(0,8).map(t=>(
+                <div key={t.id} className="hq-quest-row" onClick={()=>toggleTask(t.id)}>
+                  <div className="hq-q-dot" style={{background:t.status==='In Progress'?'var(--accent)':'transparent'}}/>
+                  <div className="hq-q-name">{t.task}</div>
+                  <div className="hq-q-pri" style={{background:PRI_COLOR[t.priority]+'22',color:PRI_COLOR[t.priority],borderColor:PRI_COLOR[t.priority]+'66'}}>{t.priority.slice(0,1)}</div>
+                </div>
+              ))}
+              {upcoming.length===0&&(
+                <div style={{textAlign:'center',padding:'16px 0'}}>
+                  <div style={{fontSize:24,marginBottom:6}}>🎉</div>
+                  <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--hp)',lineHeight:2}}>ALL DONE!</div>
+                </div>
+              )}
+              {upcoming.length>8&&<div style={{textAlign:'center',paddingTop:8,fontSize:11,color:'var(--textm)',fontWeight:700}}>+{upcoming.length-8} more quests</div>}
+            </div>
+          </div>
+
+          {/* Vendor Status panel */}
+          {bookedVendors.length>0&&(
+            <div className="hq-card">
+              <div className="hq-card-hd">
+                <span className="hq-card-title">🛡 SECURED ALLIES</span>
+              </div>
+              <div className="hq-card-body" style={{padding:'8px 14px'}}>
+                {bookedVendors.slice(0,6).map(v=>(
+                  <div key={v.id} className="hq-vendor-row">
+                    <span style={{fontSize:11,color:'var(--textm)',flex:'0 0 52px',fontWeight:700}}>{v.cat}</span>
+                    <span style={{flex:1,fontSize:12,fontWeight:800,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.name}</span>
+                    <span className={`px-badge ${v.status==='Paid'?'bg-blue':'bg-green'}`} style={{fontSize:9,padding:'2px 5px'}}>{v.status}</span>
+                  </div>
+                ))}
+                {bookedVendors.length>6&&<div style={{fontSize:11,color:'var(--textm)',fontWeight:700,paddingTop:6}}>+{bookedVendors.length-6} more allies</div>}
+              </div>
+            </div>
+          )}
+
+        </div>{/* end dash-hq */}
+      </div>{/* end dash-layout */}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   QUEST BOARD
+───────────────────────────────────────── */
+function QuestBoard({data,setData,onTips}){
+  const [showModal,setShowModal]=useState(false);
+  const [editId,setEditId]=useState(null);
+  const [form,setForm]=useState({task:'',cat:'',priority:'Medium',status:'Not Started',due:'',who:''});
+  const [filter,setFilter]=useState('All');
+  const {done,total,level,xpPct,xp}=getXP(data.tasks);
+
+  const BLANK={task:'',cat:'',priority:'Medium',status:'Not Started',due:'',who:''};
+  const STATUS_CYCLE={'Not Started':'In Progress','In Progress':'Done','Done':'Not Started'};
+  const toggle=(id)=>setData(d=>({...d,tasks:d.tasks.map(t=>t.id===id?{...t,status:STATUS_CYCLE[t.status]}:t)}));
+  const del=(id)=>setData(d=>({...d,tasks:d.tasks.filter(t=>t.id!==id)}));
+  const openEdit=t=>{setEditId(t.id);setForm({task:t.task,cat:t.cat,priority:t.priority,status:t.status,due:t.due,who:t.who});setShowModal(true);};
+  const openAdd=()=>{setEditId(null);setForm(BLANK);setShowModal(true);};
+  const save=()=>{
+    if(!form.task.trim())return;
+    if(editId){setData(d=>({...d,tasks:d.tasks.map(t=>t.id===editId?{...t,...form}:t)}));setEditId(null);}
+    else setData(d=>({...d,tasks:[...d.tasks,{id:uid(),...form}]}));
+    setForm(BLANK);setShowModal(false);
+  };
+
+  const filtered=useMemo(()=>{
+    let t=filter==='All'?data.tasks:filter==='Active'?data.tasks.filter(x=>x.status!=='Done'):data.tasks.filter(x=>x.status===filter);
+    const p={High:0,Medium:1,Low:2};
+    return t.sort((a,b)=>(a.status==='Done'?1:0)-(b.status==='Done'?1:0)||((p[a.priority]||1)-(p[b.priority]||1))||(new Date(a.due)-new Date(b.due)));
+  },[data.tasks,filter]);
+
+  return(
+    <div className="fin">
+      <div className="page-hd">
+        <div className="page-eyebrow">QUEST BOARD</div>
+        <div className="page-title">Wedding Quests</div>
+      </div>
+
+      <div className="px-card">
+        <div className="px-card-hd">
+          <span className="px-card-title">PLANNING LEVEL {level}</span>
+          <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'rgba(255,255,255,.7)'}}>XP: {xp} · {done}/{total}</span>
+        </div>
+        <div className="px-card-body" style={{paddingBottom:12}}>
+          <Bar pct={xpPct} color="var(--xp)" height={18}/>
+          <div style={{display:'flex',justifyContent:'space-between',marginTop:5}}>
+            <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)'}}>LEVEL {level}</span>
+            <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)'}}>NEXT: {200-(xp%200)} XP</span>
+          </div>
+        </div>
+      </div>
+
+      <div style={{display:'flex',gap:7,marginBottom:12,flexWrap:'wrap',alignItems:'center'}}>
+        {['All','Active','Not Started','In Progress','Done'].map(f=>(
+          <button key={f} className={`px-btn px-btn-sm ${filter===f?'':'px-btn-ghost'}`} onClick={()=>setFilter(f)}>{f}</button>
+        ))}
+        <div className="spacer"/>
+        <button className="tips-btn tips-btn-dark" onClick={onTips} style={{marginRight:6}}>?</button>
+        <button className="px-btn" onClick={openAdd}>+ New Quest</button>
+      </div>
+
+      <div className="quest-list">
+        {filtered.map(t=>(
+          <div key={t.id} className="quest-card">
+            <div className={`q-box ${t.status==='Done'?'q-done':t.status==='In Progress'?'q-prog':'q-todo'}`}
+              onClick={()=>toggle(t.id)}>
+              {t.status==='Done'?'✓':t.status==='In Progress'?'►':'?'}
+            </div>
+            <div style={{flex:1,minWidth:0}} onClick={()=>toggle(t.id)}>
+              <div className="q-title" style={{textDecoration:t.status==='Done'?'line-through':'none',opacity:t.status==='Done'?.45:1}}>{t.task}</div>
+              <div className="q-meta">{t.cat?`[${t.cat}] `:''}{fmt(t.due)}{t.who?` · ${t.who}`:''}</div>
+            </div>
+            <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:3,flexShrink:0}}>
+              <div className={`q-priority ${t.priority==='High'?'q-high':t.priority==='Medium'?'q-med':'q-low'}`}>{t.priority}</div>
+              <div className="q-xp">+50 XP</div>
+            </div>
+            <button className="icon-btn" title="Edit" onClick={()=>openEdit(t)}>✏️</button>
+            <button className="px-btn px-btn-sm px-btn-danger" onClick={()=>del(t.id)} style={{padding:'3px 8px',fontSize:11,flexShrink:0}}>✕</button>
+          </div>
+        ))}
+      </div>
+
+      {showModal&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShowModal(false)}}>
+          <div className="modal">
+            <div className="modal-hd">
+              <span className="modal-title">{editId?'EDIT QUEST':'NEW QUEST'}</span>
+              <button className="px-btn px-btn-sm px-btn-ghost" onClick={()=>setShowModal(false)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="fg"><label className="fl">QUEST NAME</label>
+                <input className="fi" value={form.task} onChange={e=>setForm(f=>({...f,task:e.target.value}))} placeholder="What needs to be done?"/>
+              </div>
+              <div className="fr2">
+                <div className="fg"><label className="fl">CATEGORY</label>
+                  <input className="fi" value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))} placeholder="Venue, Florals..."/>
+                </div>
+                <div className="fg"><label className="fl">PRIORITY</label>
+                  <select className="fi" value={form.priority} onChange={e=>setForm(f=>({...f,priority:e.target.value}))}>
+                    <option>High</option><option>Medium</option><option>Low</option>
+                  </select>
+                </div>
+              </div>
+              <div className="fr2">
+                <div className="fg"><label className="fl">DUE DATE</label>
+                  <input className="fi" type="date" min="2000-01-01" max="9999-12-31" value={form.due} onChange={e=>setForm(f=>({...f,due:e.target.value}))}/>
+                </div>
+                <div className="fg"><label className="fl">ASSIGNED TO</label>
+                  <input className="fi" value={form.who} onChange={e=>setForm(f=>({...f,who:e.target.value}))} placeholder="Emma, James, Both"/>
+                </div>
+              </div>
+              <button className="px-btn" style={{width:'100%',justifyContent:'center'}} onClick={save}>{editId?'SAVE CHANGES':'POST QUEST'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   BUDGET / TREASURY
+───────────────────────────────────────── */
+function Budget({data,setData,theme,onTips}){
+  const BLANK={cat:'',desc:'',amount:'',date:'',vendor:'',paid:false};
+  const [showModal,setShowModal]=useState(false);
+  const [editId,setEditId]=useState(null);
+  const [form,setForm]=useState(BLANK);
+  const [showBudgetEditor,setShowBudgetEditor]=useState(false);
+  const [budgetDraft,setBudgetDraft]=useState({});
+  const catTotals={};
+  data.expenses.forEach(e=>{catTotals[e.cat]=(catTotals[e.cat]||0)+e.amount;});
+  const allCats=[...new Set([...Object.keys(data.budgets),...Object.keys(catTotals)])].sort();
+  const totalSpent=data.expenses.reduce((s,e)=>s+e.amount,0);
+  const totalPaid=data.expenses.filter(e=>e.paid).reduce((s,e)=>s+e.amount,0);
+  const budgetPct=Math.round(totalSpent/data.totalBudget*100);
+  const remaining=data.totalBudget-totalSpent;
+
+  const openAdd=()=>{setEditId(null);setForm(BLANK);setShowModal(true);};
+  const openEdit=e=>{setEditId(e.id);setForm({cat:e.cat,desc:e.desc,amount:e.amount,date:e.date,vendor:e.vendor||'',paid:e.paid});setShowModal(true);};
+  const save=()=>{
+    if(!form.desc.trim()||!form.amount)return;
+    const parsed={...form,amount:parseFloat(form.amount)||0};
+    if(editId){setData(d=>({...d,expenses:d.expenses.map(e=>e.id===editId?{...e,...parsed}:e)}));setEditId(null);}
+    else setData(d=>({...d,expenses:[...d.expenses,{id:uid(),cat:parsed.cat||'Misc',desc:parsed.desc,amount:parsed.amount,date:parsed.date||new Date().toISOString().slice(0,10),vendor:parsed.vendor,paid:parsed.paid}]}));
+    setForm(BLANK);setShowModal(false);
+  };
+  const openBudgetEditor=()=>{setBudgetDraft({...data.budgets});setShowBudgetEditor(true);};
+  const saveBudgets=()=>{setData(d=>({...d,budgets:Object.fromEntries(Object.entries(budgetDraft).map(([k,v])=>[k,parseFloat(v)||0]))}));setShowBudgetEditor(false);};
+  const togglePaid=(id)=>setData(d=>({...d,expenses:d.expenses.map(e=>e.id===id?{...e,paid:!e.paid}:e)}));
+  const del=(id)=>setData(d=>({...d,expenses:d.expenses.filter(e=>e.id!==id)}));
+
+  return(
+    <div className="fin">
+      <PageBanner data={data} setData={setData} photoKey="budget" title="TREASURY" sub="Track every coin of your quest" tall/>
+      <div className="page-hd" style={{display:'flex',alignItems:'flex-start',gap:10}}>
+        <div style={{flex:1}}>
+          <div className="page-eyebrow">TREASURY</div>
+          <div className="page-title">Budget & Expenses</div>
+        </div>
+        <button className="tips-btn tips-btn-dark" onClick={onTips} style={{marginTop:8}}>?</button>
+        <button className="px-btn px-btn-sm px-btn-ghost" style={{marginTop:8}} onClick={openBudgetEditor}>✏ Budgets</button>
+        <button className="px-btn px-btn-sm" style={{marginTop:8}} onClick={openAdd}>+ Expense</button>
+      </div>
+
+      <div className="stat-grid">
+        <div className="stat-card">
+          <span className="sc-icon">🏆</span>
+          <span className="sc-val" style={{fontSize:20}}>{$n(data.totalBudget)}</span>
+          <span className="sc-lbl">total<br/>budget</span>
+        </div>
+        <div className="stat-card">
+          <span className="sc-icon">💸</span>
+          <span className="sc-val" style={{fontSize:20}}>{$n(totalSpent)}</span>
+          <span className="sc-lbl">total<br/>spent</span>
+        </div>
+        <div className="stat-card">
+          <span className="sc-icon">✅</span>
+          <span className="sc-val" style={{fontSize:20}}>{$n(totalPaid)}</span>
+          <span className="sc-lbl">total<br/>paid</span>
+        </div>
+        <div className="stat-card">
+          <span className="sc-icon">{remaining<0?'💀':'💎'}</span>
+          <span className="sc-val" style={{fontSize:20,color:remaining<0?'var(--danger)':'var(--primary)'}}>{$n(Math.abs(remaining))}</span>
+          <span className="sc-lbl">{remaining<0?'OVER\nBUDGET':'remaining'}</span>
+        </div>
+      </div>
+
+      <div className="px-card">
+        <div className="px-card-hd">
+          <span className="px-card-title">TREASURY HP — {budgetPct}%</span>
+        </div>
+        <div className="px-card-body">
+          <Bar pct={budgetPct} color={budgetPct>100?'var(--danger)':budgetPct>80?'var(--accd)':'var(--hp)'} height={20}/>
+          <div style={{display:'flex',justifyContent:'space-between',marginTop:6}}>
+            <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)'}}>{$n(totalSpent)} spent</span>
+            <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)'}}>{$n(data.totalBudget)} budget</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-card">
+        <div className="px-card-hd"><span className="px-card-title">BUDGET VS ACTUAL</span></div>
+        <div className="px-card-body" style={{height:220}}>
+          <BarC cats={allCats} budgets={allCats.map(c=>data.budgets[c]||0)} actuals={allCats.map(c=>catTotals[c]||0)} theme={theme}/>
+        </div>
+      </div>
+      <div className="px-card">
+        <div className="px-card-hd"><span className="px-card-title">BY CATEGORY</span></div>
+        <div className="px-card-body">
+          {Object.entries(data.budgets).map(([cat,budget])=>{
+            const spent=catTotals[cat]||0;
+            const pct=budget>0?Math.round(spent/budget*100):0;
+            const over=spent>budget;
+            return(
+              <div key={cat} className="budget-row">
+                <div className="budget-hd">
+                  <span className="budget-cat">{cat}</span>
+                  <span className="budget-amts">{$n(spent)} / {$n(budget)}{over?' ⚠':''}</span>
+                </div>
+                <Bar pct={pct} color={over?'var(--danger)':pct>80?'var(--accd)':'var(--mp)'} height={12}/>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="px-card">
+        <div className="px-card-hd">
+          <span className="px-card-title">EXPENSE LOG</span>
+          <button className="px-btn px-btn-sm" onClick={openAdd}>+ Add</button>
+        </div>
+        <div style={{overflowX:'auto'}}>
+          <table className="px-table">
+            <thead><tr><th>Category</th><th>Description</th><th>Vendor</th><th>Amount</th><th>Date</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {data.expenses.map(e=>(
+                <tr key={e.id}>
+                  <td><span className="px-badge bg-blue">{e.cat}</span></td>
+                  <td>{e.desc}</td>
+                  <td style={{color:'var(--textm)',fontSize:13}}>{e.vendor||'—'}</td>
+                  <td style={{fontWeight:900}}>{$n(e.amount)}</td>
+                  <td style={{color:'var(--textm)'}}>{fmt(e.date)}</td>
+                  <td>
+                    <span className={`px-badge ${e.paid?'bg-green':'bg-yellow'}`} style={{cursor:'pointer'}} onClick={()=>togglePaid(e.id)}>
+                      {e.paid?'PAID':'UNPAID'}
+                    </span>
+                  </td>
+                  <td style={{display:'flex',gap:4,alignItems:'center'}}>
+                    <button className="icon-btn" title="Edit" onClick={()=>openEdit(e)}>✏️</button>
+                    <button className="px-btn px-btn-sm px-btn-danger" onClick={()=>del(e.id)} style={{padding:'3px 8px',fontSize:10}}>✕</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {showBudgetEditor&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShowBudgetEditor(false)}}>
+          <div className="modal">
+            <div className="modal-hd">
+              <span className="modal-title">EDIT BUDGETS</span>
+              <button className="px-btn px-btn-sm px-btn-ghost" onClick={()=>setShowBudgetEditor(false)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div style={{display:'flex',flexDirection:'column',gap:10,maxHeight:340,overflowY:'auto'}}>
+                {Object.entries(budgetDraft).map(([cat,val])=>(
+                  <div key={cat} style={{display:'flex',gap:8,alignItems:'center'}}>
+                    <div className="fi" style={{flex:1,padding:'8px 10px',fontWeight:700,fontSize:13,background:'var(--panel)',cursor:'default'}}>{cat}</div>
+                    <input className="fi" type="number" value={val} onChange={e=>setBudgetDraft(d=>({...d,[cat]:e.target.value}))} style={{width:110,textAlign:'right'}}/>
+                    <button className="px-btn px-btn-sm px-btn-danger" style={{padding:'6px 10px'}} onClick={()=>setBudgetDraft(d=>{const n={...d};delete n[cat];return n;})}>✕</button>
+                  </div>
+                ))}
+              </div>
+              <div style={{display:'flex',gap:8,marginTop:12}}>
+                <input className="fi" id="newCatInput" placeholder="New category name…" style={{flex:1}}/>
+                <button className="px-btn px-btn-sm" onClick={()=>{
+                  const el=document.getElementById('newCatInput');
+                  const name=el.value.trim();
+                  if(name){setBudgetDraft(d=>({...d,[name]:0}));el.value='';}
+                }}>+ Add</button>
+              </div>
+              <button className="px-btn" style={{width:'100%',justifyContent:'center',marginTop:8}} onClick={saveBudgets}>SAVE BUDGETS</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showModal&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget){setShowModal(false);setEditId(null);}}}>
+          <div className="modal">
+            <div className="modal-hd">
+              <span className="modal-title">{editId?'EDIT EXPENSE':'ADD EXPENSE'}</span>
+              <button className="px-btn px-btn-sm px-btn-ghost" onClick={()=>{setShowModal(false);setEditId(null);}}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="fr2">
+                <div className="fg"><label className="fl">CATEGORY</label>
+                  <select className="fi" value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))}>
+                    <option value="">Select...</option>
+                    {Object.keys(data.budgets).map(c=><option key={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div className="fg"><label className="fl">AMOUNT ($)</label>
+                  <input className="fi" type="number" value={form.amount} onChange={e=>setForm(f=>({...f,amount:e.target.value}))} placeholder="0"/>
+                </div>
+              </div>
+              <div className="fg"><label className="fl">DESCRIPTION</label>
+                <input className="fi" value={form.desc} onChange={e=>setForm(f=>({...f,desc:e.target.value}))} placeholder="What was purchased?"/>
+              </div>
+              <div className="fg"><label className="fl">VENDOR</label>
+                <input className="fi" value={form.vendor} onChange={e=>setForm(f=>({...f,vendor:e.target.value}))} placeholder="Which vendor / supplier?"/>
+              </div>
+              <div className="fr2">
+                <div className="fg"><label className="fl">DATE</label>
+                  <input className="fi" type="date" min="2000-01-01" max="9999-12-31" value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))}/>
+                </div>
+                <div className="fg" style={{display:'flex',alignItems:'center',gap:8,paddingTop:24}}>
+                  <input type="checkbox" id="ecb" checked={form.paid} onChange={e=>setForm(f=>({...f,paid:e.target.checked}))} style={{width:20,height:20,cursor:'pointer',accentColor:'var(--primary)'}}/>
+                  <label htmlFor="ecb" className="fl" style={{marginBottom:0,cursor:'pointer'}}>ALREADY PAID</label>
+                </div>
+              </div>
+              <button className="px-btn" style={{width:'100%',justifyContent:'center'}} onClick={save}>{editId?'SAVE CHANGES':'RECORD EXPENSE'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   VENDORS / GUILD HALL
+───────────────────────────────────────── */
+function Vendors({data,setData,onTips}){
+  const BLANK={cat:'',name:'',contact:'',email:'',phone:'',contracted:'',paid:'',status:'Pending',notes:''};
+  const [showModal,setShowModal]=useState(false);
+  const [editId,setEditId]=useState(null);
+  const [form,setForm]=useState(BLANK);
+  const STATUS_BADGE={Booked:'bg-green',Paid:'bg-blue',Pending:'bg-yellow',Declined:'bg-red'};
+
+  const openAdd=()=>{setEditId(null);setForm(BLANK);setShowModal(true);};
+  const openEdit=v=>{setEditId(v.id);setForm({cat:v.cat,name:v.name,contact:v.contact,email:v.email,phone:v.phone,contracted:v.contracted,paid:v.paid,status:v.status,notes:v.notes});setShowModal(true);};
+  const closeModal=()=>{setShowModal(false);setEditId(null);};
+  const save=()=>{
+    if(!form.name.trim())return;
+    const parsed={...form,contracted:parseFloat(form.contracted)||0,paid:parseFloat(form.paid)||0};
+    if(editId){setData(d=>({...d,vendors:d.vendors.map(v=>v.id===editId?{...v,...parsed}:v)}));}
+    else{setData(d=>({...d,vendors:[...d.vendors,{id:uid(),...parsed}]}));}
+    closeModal();
+  };
+  const del=(id)=>setData(d=>({...d,vendors:d.vendors.filter(v=>v.id!==id)}));
+
+  return(
+    <div className="fin">
+      <div className="page-hd" style={{display:'flex',alignItems:'flex-start',gap:10}}>
+        <div style={{flex:1}}>
+          <div className="page-eyebrow">GUILD HALL</div>
+          <div className="page-title">Vendors & Partners</div>
+        </div>
+        <button className="tips-btn tips-btn-dark" onClick={onTips} style={{marginTop:8}}>?</button>
+        <button className="px-btn" style={{marginTop:8}} onClick={openAdd}>+ Recruit Ally</button>
+      </div>
+      <div className="vendor-grid">
+        {data.vendors.map(v=>{
+          const payPct=v.contracted>0?Math.round(v.paid/v.contracted*100):0;
+          return(
+            <div key={v.id} className="vendor-card">
+              <div className="vendor-hd">
+                <span className="vendor-cat">{v.cat}</span>
+                <div style={{display:'flex',gap:7,alignItems:'center'}}>
+                  <span className={`px-badge ${STATUS_BADGE[v.status]||'bg-yellow'}`}>{v.status}</span>
+                  <button className="icon-btn" title="Edit" onClick={()=>openEdit(v)}>✏️</button>
+                  <button className="px-btn px-btn-sm px-btn-danger" onClick={()=>del(v.id)} style={{padding:'2px 7px',fontSize:10}}>✕</button>
+                </div>
+              </div>
+              <div className="vendor-body">
+                <div className="vendor-name">{v.name}</div>
+                {v.contact&&<div className="vendor-info">👤 {v.contact}</div>}
+                {v.email&&<div className="vendor-info">✉ {v.email}</div>}
+                {v.phone&&<div className="vendor-info">📞 {v.phone}</div>}
+                {v.notes&&<div className="vendor-note">📝 {v.notes}</div>}
+                <div style={{marginTop:10}}>
+                  <div className="vendor-pay-lbl">
+                    <span>PAID</span><span>{$n(v.paid)} / {$n(v.contracted)}</span>
+                  </div>
+                  <Bar pct={payPct} color={payPct>=100?'var(--xp)':'var(--hp)'} height={11}/>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {showModal&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)closeModal()}}>
+          <div className="modal">
+            <div className="modal-hd">
+              <span className="modal-title">{editId?'EDIT ALLY':'RECRUIT ALLY'}</span>
+              <button className="px-btn px-btn-sm px-btn-ghost" onClick={closeModal}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="fr2">
+                <div className="fg"><label className="fl">CATEGORY</label>
+                  <input className="fi" value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))} placeholder="Venue, Photo..."/>
+                </div>
+                <div className="fg"><label className="fl">STATUS</label>
+                  <select className="fi" value={form.status} onChange={e=>setForm(f=>({...f,status:e.target.value}))}>
+                    <option>Pending</option><option>Booked</option><option>Paid</option><option>Declined</option>
+                  </select>
+                </div>
+              </div>
+              <div className="fg"><label className="fl">VENDOR NAME</label>
+                <input className="fi" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Business name"/>
+              </div>
+              <div className="fg"><label className="fl">CONTACT PERSON</label>
+                <input className="fi" value={form.contact} onChange={e=>setForm(f=>({...f,contact:e.target.value}))}/>
+              </div>
+              <div className="fr2">
+                <div className="fg"><label className="fl">EMAIL</label>
+                  <input className="fi" type="email" value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))}/>
+                </div>
+                <div className="fg"><label className="fl">PHONE</label>
+                  <input className="fi" value={form.phone} onChange={e=>setForm(f=>({...f,phone:e.target.value}))}/>
+                </div>
+              </div>
+              <div className="fr2">
+                <div className="fg"><label className="fl">CONTRACTED ($)</label>
+                  <input className="fi" type="number" value={form.contracted} onChange={e=>setForm(f=>({...f,contracted:e.target.value}))} placeholder="0"/>
+                </div>
+                <div className="fg"><label className="fl">PAID ($)</label>
+                  <input className="fi" type="number" value={form.paid} onChange={e=>setForm(f=>({...f,paid:e.target.value}))} placeholder="0"/>
+                </div>
+              </div>
+              <div className="fg"><label className="fl">NOTES</label>
+                <textarea className="fi" value={form.notes} onChange={e=>setForm(f=>({...f,notes:e.target.value}))} rows={2}/>
+              </div>
+              <button className="px-btn" style={{width:'100%',justifyContent:'center'}} onClick={save}>{editId?'SAVE CHANGES':'RECRUIT ALLY'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   GUESTS / FELLOWSHIP
+───────────────────────────────────────── */
+function Guests({data,setData,onTips}){
+  const BLANK={name:'',count:1,rsvp:'Pending',dietary:'None',table:'',side:'Both'};
+  const [showModal,setShowModal]=useState(false);
+  const [editId,setEditId]=useState(null);
+  const [form,setForm]=useState(BLANK);
+  const [filter,setFilter]=useState('All');
+  const [search,setSearch]=useState('');
+  const [showSeating,setShowSeating]=useState(false);
+
+  const conf=data.guests.reduce((s,g)=>g.rsvp==='Confirmed'?s+g.count:s,0);
+  const pend=data.guests.reduce((s,g)=>g.rsvp==='Pending'?s+g.count:s,0);
+  const decl=data.guests.reduce((s,g)=>g.rsvp==='Declined'?s+g.count:s,0);
+  const tot=data.guests.reduce((s,g)=>s+g.count,0);
+  const RSVP_BADGE={Confirmed:'bg-green',Pending:'bg-yellow',Declined:'bg-red'};
+
+  const filtered=data.guests.filter(g=>{
+    if(filter!=='All'&&g.rsvp!==filter)return false;
+    if(search&&!g.name.toLowerCase().includes(search.toLowerCase()))return false;
+    return true;
+  });
+
+  // dietary summary
+  const dietMap={};
+  data.guests.forEach(g=>{
+    if(g.dietary&&g.dietary!=='None'){dietMap[g.dietary]=(dietMap[g.dietary]||0)+g.count;}
+  });
+  const dietEntries=Object.entries(dietMap);
+
+  const openAdd=()=>{setEditId(null);setForm(BLANK);setShowModal(true);};
+  const openEdit=g=>{setEditId(g.id);setForm({name:g.name,count:g.count,rsvp:g.rsvp,dietary:g.dietary,table:g.table,side:g.side});setShowModal(true);};
+  const closeModal=()=>{setShowModal(false);setEditId(null);};
+  const save=()=>{
+    if(!form.name.trim())return;
+    const parsed={...form,count:parseInt(form.count)||1,table:parseInt(form.table)||0};
+    if(editId){setData(d=>({...d,guests:d.guests.map(g=>g.id===editId?{...g,...parsed}:g)}));}
+    else{setData(d=>({...d,guests:[...d.guests,{id:uid(),...parsed}]}));}
+    closeModal();
+  };
+  const del=(id)=>setData(d=>({...d,guests:d.guests.filter(g=>g.id!==id)}));
+
+  return(
+    <div className="fin">
+      <div className="page-hd" style={{display:'flex',alignItems:'flex-start',gap:10}}>
+        <div style={{flex:1}}>
+          <div className="page-eyebrow">FELLOWSHIP</div>
+          <div className="page-title">Guest List</div>
+        </div>
+        <button className="tips-btn tips-btn-dark" onClick={onTips} style={{marginTop:8}}>?</button>
+        <button className="px-btn" style={{marginTop:8}} onClick={openAdd}>+ Add Guest</button>
+      </div>
+      <div className="stat-grid">
+        <div className="stat-card"><span className="sc-icon">🎉</span><span className="sc-val">{tot}</span><span className="sc-lbl">total<br/>invited</span></div>
+        <div className="stat-card"><span className="sc-icon">✅</span><span className="sc-val" style={{color:'var(--hp)'}}>{conf}</span><span className="sc-lbl">confirmed</span></div>
+        <div className="stat-card"><span className="sc-icon">⏳</span><span className="sc-val" style={{color:'var(--accd)'}}>{pend}</span><span className="sc-lbl">awaiting<br/>reply</span></div>
+        <div className="stat-card"><span className="sc-icon">💔</span><span className="sc-val" style={{color:'var(--danger)'}}>{decl}</span><span className="sc-lbl">can't<br/>make it</span></div>
+      </div>
+
+      {/* search + filter row */}
+      <div style={{display:'flex',gap:7,marginBottom:12,flexWrap:'wrap',alignItems:'center'}}>
+        {['All','Confirmed','Pending','Declined'].map(f=>(
+          <button key={f} className={`px-btn px-btn-sm ${filter===f?'':'px-btn-ghost'}`} onClick={()=>setFilter(f)}>{f}</button>
+        ))}
+        <div className="spacer"/>
+        <input className="fi" value={search} onChange={e=>setSearch(e.target.value)} placeholder="🔍 Search guests…" style={{width:180,padding:'6px 10px',fontSize:13}}/>
+      </div>
+
+      <div className="px-card">
+        <div style={{overflowX:'auto'}}>
+          <table className="px-table">
+            <thead><tr><th>Name / Group</th><th>#</th><th>RSVP</th><th>Dietary</th><th>Table</th><th>Side</th><th></th></tr></thead>
+            <tbody>
+              {filtered.map(g=>(
+                <tr key={g.id}>
+                  <td style={{fontWeight:800}}>{g.name}</td>
+                  <td style={{textAlign:'center'}}>{g.count}</td>
+                  <td><span className={`px-badge ${RSVP_BADGE[g.rsvp]}`}>{g.rsvp}</span></td>
+                  <td>{g.dietary==='None'?'—':g.dietary}</td>
+                  <td style={{textAlign:'center'}}>{g.table||'—'}</td>
+                  <td><span className="px-badge bg-purple">{g.side}</span></td>
+                  <td style={{display:'flex',gap:4,alignItems:'center'}}>
+                    <button className="icon-btn" title="Edit" onClick={()=>openEdit(g)}>✏️</button>
+                    <button className="px-btn px-btn-sm px-btn-danger" onClick={()=>del(g.id)} style={{padding:'3px 8px',fontSize:10}}>✕</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* dietary summary */}
+      {dietEntries.length>0&&(
+        <div className="px-card" style={{marginTop:14}}>
+          <div className="px-card-hd"><span className="px-card-title">🥗 DIETARY REQUIREMENTS</span></div>
+          <div className="px-card-body" style={{display:'flex',flexWrap:'wrap',gap:10,paddingTop:10}}>
+            {dietEntries.map(([req,cnt])=>(
+              <div key={req} style={{display:'flex',alignItems:'center',gap:8,background:'var(--panel)',border:'2px solid var(--border)',padding:'6px 12px',boxShadow:'3px 3px 0 var(--shadow)'}}>
+                <span style={{fontWeight:900,fontSize:15}}>{cnt}</span>
+                <span style={{fontSize:13,color:'var(--textm)',fontWeight:700}}>{req}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* seating chart toggle */}
+      <div style={{marginTop:14}}>
+        <button className="px-btn px-btn-ghost" style={{width:'100%',justifyContent:'center'}} onClick={()=>setShowSeating(s=>!s)}>
+          {showSeating?'▲ Hide':'▼ Show'} Seating Chart
+        </button>
+      </div>
+      {showSeating&&(
+        <div className="px-card" style={{marginTop:14}}>
+          <div className="px-card-hd"><span className="px-card-title">🪑 SEATING CHART</span></div>
+          <div className="px-card-body">
+            <SeatingChart
+              guests={data.guests}
+              seatsPerTable={data.seatsPerTable||8}
+              onSeatsChange={n=>setData(d=>({...d,seatsPerTable:n}))}
+              onMoveGuest={(id,table)=>setData(d=>({...d,guests:d.guests.map(g=>g.id===id?{...g,table}:g)}))}
+            />
+          </div>
+        </div>
+      )}
+
+      {showModal&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)closeModal()}}>
+          <div className="modal">
+            <div className="modal-hd">
+              <span className="modal-title">{editId?'EDIT GUEST':'ADD GUEST'}</span>
+              <button className="px-btn px-btn-sm px-btn-ghost" onClick={closeModal}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="fg"><label className="fl">FULL NAME / GROUP</label>
+                <input className="fi" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Name(s)"/>
+              </div>
+              <div className="fr2">
+                <div className="fg"><label className="fl"># GUESTS</label>
+                  <input className="fi" type="number" min="1" value={form.count} onChange={e=>setForm(f=>({...f,count:e.target.value}))}/>
+                </div>
+                <div className="fg"><label className="fl">RSVP</label>
+                  <select className="fi" value={form.rsvp} onChange={e=>setForm(f=>({...f,rsvp:e.target.value}))}>
+                    <option>Pending</option><option>Confirmed</option><option>Declined</option>
+                  </select>
+                </div>
+              </div>
+              <div className="fr2">
+                <div className="fg"><label className="fl">DIETARY</label>
+                  <input className="fi" value={form.dietary} onChange={e=>setForm(f=>({...f,dietary:e.target.value}))} placeholder="None"/>
+                </div>
+                <div className="fg"><label className="fl">SIDE</label>
+                  <select className="fi" value={form.side} onChange={e=>setForm(f=>({...f,side:e.target.value}))}>
+                    <option>Both</option><option>Bride</option><option>Groom</option>
+                  </select>
+                </div>
+              </div>
+              <div className="fg"><label className="fl">TABLE #</label>
+                <input className="fi" type="number" min="0" value={form.table} onChange={e=>setForm(f=>({...f,table:e.target.value}))} placeholder="0"/>
+              </div>
+              <button className="px-btn" style={{width:'100%',justifyContent:'center'}} onClick={save}>{editId?'SAVE CHANGES':'ADD TO GUEST LIST'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   DAY SCROLL / TIMELINE
+───────────────────────────────────────── */
+function DayScroll({data,setData,onTips}){
+  const [showModal,setShowModal]=useState(false);
+  const [form,setForm]=useState({time:'',evt:'',who:'',cat:''});
+  const CAT_COLOR={Beauty:'var(--hp)',Photo:'var(--mp)',Attire:'var(--accent)',Ceremony:'var(--primary)',Reception:'var(--pl)',Catering:'var(--accd)',Music:'var(--danger)',Venue:'var(--textm)'};
+
+  const toMin=(s)=>{
+    try{const [t,p]=s.split(' ');const [h,m]=(t||'0:0').split(':').map(Number);return(p==='PM'&&h!==12?h+12:p==='AM'&&h===12?0:h)*60+(m||0);}
+    catch{return 0;}
+  };
+  const save=()=>{
+    if(!form.time.trim()||!form.evt.trim())return;
+    const sorted=[...data.timeline,{id:uid(),...form}].sort((a,b)=>toMin(a.time)-toMin(b.time));
+    setData(d=>({...d,timeline:sorted}));
+    setForm({time:'',evt:'',who:'',cat:''});
+    setShowModal(false);
+  };
+  const del=(id)=>setData(d=>({...d,timeline:d.timeline.filter(e=>e.id!==id)}));
+
+  return(
+    <div className="fin">
+      <PageBanner data={data} setData={setData} photoKey="timeline" title="YOUR PERFECT DAY" sub="Every moment, beautifully planned" tall/>
+      <div className="page-hd" style={{display:'flex',alignItems:'flex-start',gap:10}}>
+        <div style={{flex:1}}>
+          <div className="page-eyebrow">DAY SCROLL</div>
+          <div className="page-title">Wedding Day Timeline</div>
+        </div>
+        <button className="tips-btn tips-btn-dark" onClick={onTips} style={{marginTop:8}}>?</button>
+        <button className="px-btn" style={{marginTop:8}} onClick={()=>setShowModal(true)}>+ Add Event</button>
+      </div>
+      <div className="px-card">
+        <div className="px-card-body" style={{paddingTop:20}}>
+          {data.timeline.map((e,i)=>(
+            <div key={e.id} className="tl-item">
+              <div className="tl-time">{e.time}</div>
+              <div className="tl-dot" style={{background:CAT_COLOR[e.cat]||'var(--accent)'}}/>
+              {i<data.timeline.length-1&&<div className="tl-line"/>}
+              <div className="tl-body" style={{flex:1}}>
+                <div className="tl-evt">{e.evt}</div>
+                <div className="tl-meta">
+                  {e.who&&<span className="tl-who">👤 {e.who}</span>}
+                  {e.cat&&<span className="tl-tag">{e.cat}</span>}
+                  <button className="px-btn px-btn-sm px-btn-danger" onClick={()=>del(e.id)} style={{padding:'2px 7px',fontSize:10,marginLeft:'auto'}}>✕</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {showModal&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShowModal(false)}}>
+          <div className="modal">
+            <div className="modal-hd">
+              <span className="modal-title">ADD EVENT</span>
+              <button className="px-btn px-btn-sm px-btn-ghost" onClick={()=>setShowModal(false)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="fr2">
+                <div className="fg"><label className="fl">TIME</label>
+                  <input className="fi" value={form.time} onChange={e=>setForm(f=>({...f,time:e.target.value}))} placeholder="9:00 AM"/>
+                </div>
+                <div className="fg"><label className="fl">CATEGORY</label>
+                  <input className="fi" value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))} placeholder="Ceremony..."/>
+                </div>
+              </div>
+              <div className="fg"><label className="fl">EVENT</label>
+                <input className="fi" value={form.evt} onChange={e=>setForm(f=>({...f,evt:e.target.value}))} placeholder="What happens?"/>
+              </div>
+              <div className="fg"><label className="fl">WHO</label>
+                <input className="fi" value={form.who} onChange={e=>setForm(f=>({...f,who:e.target.value}))} placeholder="Who is involved?"/>
+              </div>
+              <button className="px-btn" style={{width:'100%',justifyContent:'center'}} onClick={save}>ADD TO TIMELINE</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   REGISTRY / GIFT CHEST
+───────────────────────────────────────── */
+function Registry({data,setData,onTips}){
+  const BLANK={item:'',store:'',url:'',price:'',received:false,thankYou:false};
+  const [showModal,setShowModal]=useState(false);
+  const [editId,setEditId]=useState(null);
+  const [form,setForm]=useState(BLANK);
+
+  const items=data.registry||[];
+  const received=items.filter(i=>i.received);
+  const thankDue=received.filter(i=>!i.thankYou);
+  const totalVal=received.reduce((s,i)=>s+(parseFloat(i.price)||0),0);
+
+  const openAdd=()=>{setEditId(null);setForm(BLANK);setShowModal(true);};
+  const openEdit=it=>{setEditId(it.id);setForm({item:it.item,store:it.store||'',url:it.url||'',price:it.price||'',received:it.received,thankYou:it.thankYou});setShowModal(true);};
+  const closeModal=()=>{setShowModal(false);setEditId(null);};
+  const save=()=>{
+    if(!form.item.trim())return;
+    const parsed={...form,price:parseFloat(form.price)||0};
+    if(editId){setData(d=>({...d,registry:d.registry.map(i=>i.id===editId?{...i,...parsed}:i)}));}
+    else{setData(d=>({...d,registry:[...d.registry,{id:uid(),...parsed}]}));}
+    closeModal();
+  };
+  const del=(id)=>setData(d=>({...d,registry:d.registry.filter(i=>i.id!==id)}));
+  const toggle=(id,field)=>setData(d=>({...d,registry:d.registry.map(i=>i.id===id?{...i,[field]:!i[field]}:i)}));
+
+  return(
+    <div className="fin">
+      <PageBanner data={data} setData={setData} photoKey="registry" title="GIFT CHEST" sub="Your wedding registry & gift tracker" tall/>
+      <div className="page-hd" style={{display:'flex',alignItems:'flex-start',gap:10}}>
+        <div style={{flex:1}}>
+          <div className="page-eyebrow">GIFT CHEST</div>
+          <div className="page-title">Registry & Gifts</div>
+        </div>
+        <button className="tips-btn tips-btn-dark" onClick={onTips} style={{marginTop:8}}>?</button>
+        <button className="px-btn" style={{marginTop:8}} onClick={openAdd}>+ Add Gift</button>
+      </div>
+      <div className="stat-grid">
+        <div className="stat-card"><span className="sc-icon">🎁</span><span className="sc-val">{items.length}</span><span className="sc-lbl">on<br/>registry</span></div>
+        <div className="stat-card"><span className="sc-icon">✅</span><span className="sc-val" style={{color:'var(--hp)'}}>{received.length}</span><span className="sc-lbl">received</span></div>
+        <div className="stat-card"><span className="sc-icon">💰</span><span className="sc-val" style={{fontSize:18}}>{$n(totalVal)}</span><span className="sc-lbl">gift<br/>value</span></div>
+        <div className="stat-card"><span className="sc-icon">✉️</span><span className="sc-val" style={{color:thankDue.length?'var(--danger)':'var(--hp)'}}>{thankDue.length}</span><span className="sc-lbl">thank-you<br/>pending</span></div>
+      </div>
+      <div className="px-card">
+        <div style={{overflowX:'auto'}}>
+          <table className="px-table">
+            <thead><tr><th>Item</th><th>Store</th><th>Price</th><th style={{textAlign:'center'}}>Received</th><th style={{textAlign:'center'}}>Thank-You</th><th></th></tr></thead>
+            <tbody>
+              {items.map(it=>(
+                <tr key={it.id}>
+                  <td style={{fontWeight:800}}>{it.item}</td>
+                  <td style={{color:'var(--textm)',fontSize:13}}>{it.store||'—'}</td>
+                  <td style={{fontWeight:900}}>{it.price?$n(it.price):'—'}</td>
+                  <td style={{textAlign:'center'}}>
+                    <div className={`px-cb ${it.received?'on':''}`} style={{margin:'0 auto'}} onClick={()=>toggle(it.id,'received')}>
+                      {it.received&&<span style={{color:'#fff',fontSize:14,lineHeight:1}}>✓</span>}
+                    </div>
+                  </td>
+                  <td style={{textAlign:'center'}}>
+                    <div className={`px-cb ${it.thankYou?'on':''}`} style={{margin:'0 auto',opacity:it.received?1:.4}} onClick={()=>it.received&&toggle(it.id,'thankYou')}>
+                      {it.thankYou&&<span style={{color:'#fff',fontSize:14,lineHeight:1}}>✓</span>}
+                    </div>
+                  </td>
+                  <td style={{display:'flex',gap:4,alignItems:'center'}}>
+                    <button className="icon-btn" title="Edit" onClick={()=>openEdit(it)}>✏️</button>
+                    <button className="px-btn px-btn-sm px-btn-danger" onClick={()=>del(it.id)} style={{padding:'3px 8px',fontSize:10}}>✕</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {showModal&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)closeModal()}}>
+          <div className="modal">
+            <div className="modal-hd">
+              <span className="modal-title">{editId?'EDIT GIFT':'ADD GIFT'}</span>
+              <button className="px-btn px-btn-sm px-btn-ghost" onClick={closeModal}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="fg"><label className="fl">ITEM NAME</label>
+                <input className="fi" value={form.item} onChange={e=>setForm(f=>({...f,item:e.target.value}))} placeholder="e.g. KitchenAid Mixer"/>
+              </div>
+              <div className="fr2">
+                <div className="fg"><label className="fl">STORE / SOURCE</label>
+                  <input className="fi" value={form.store} onChange={e=>setForm(f=>({...f,store:e.target.value}))} placeholder="Amazon, Target…"/>
+                </div>
+                <div className="fg"><label className="fl">PRICE ($)</label>
+                  <input className="fi" type="number" value={form.price} onChange={e=>setForm(f=>({...f,price:e.target.value}))} placeholder="0"/>
+                </div>
+              </div>
+              <div className="fg"><label className="fl">URL (optional)</label>
+                <input className="fi" value={form.url} onChange={e=>setForm(f=>({...f,url:e.target.value}))} placeholder="https://…"/>
+              </div>
+              <div style={{display:'flex',gap:20,paddingTop:4}}>
+                <label style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer',fontSize:14,fontWeight:700}}>
+                  <input type="checkbox" checked={form.received} onChange={e=>setForm(f=>({...f,received:e.target.checked}))} style={{width:18,height:18,accentColor:'var(--primary)'}}/>
+                  RECEIVED
+                </label>
+                <label style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer',fontSize:14,fontWeight:700,opacity:form.received?1:.4}}>
+                  <input type="checkbox" checked={form.thankYou} disabled={!form.received} onChange={e=>setForm(f=>({...f,thankYou:e.target.checked}))} style={{width:18,height:18,accentColor:'var(--primary)'}}/>
+                  THANK-YOU SENT
+                </label>
+              </div>
+              <button className="px-btn" style={{width:'100%',justifyContent:'center'}} onClick={save}>{editId?'SAVE CHANGES':'ADD TO CHEST'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   CALENDAR WIDGET
+───────────────────────────────────────── */
+function CalendarWidget({weddingDate}){
+  const today=new Date();
+  const wd=weddingDate?new Date(weddingDate+'T12:00:00'):null;
+  const diff=wd?Math.round((wd-today)/(1000*60*60*24)):null;
+  const [viewDate,setViewDate]=useState(()=>wd||today);
+
+  const yr=viewDate.getFullYear(),mo=viewDate.getMonth();
+  const firstDay=new Date(yr,mo,1).getDay();
+  const daysInMonth=new Date(yr,mo+1,0).getDate();
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DAYS=['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+  const cells=[];
+  for(let i=0;i<firstDay;i++)cells.push(null);
+  for(let d=1;d<=daysInMonth;d++)cells.push(d);
+
+  const isToday=(d)=>d&&today.getFullYear()===yr&&today.getMonth()===mo&&today.getDate()===d;
+  const isWedding=(d)=>d&&wd&&wd.getFullYear()===yr&&wd.getMonth()===mo&&wd.getDate()===d;
+
+  return(
+    <div style={{display:'flex',flexDirection:'column',gap:16}}>
+      {diff!==null&&(
+        <div style={{textAlign:'center',padding:'16px',background:'var(--panel)',border:'3px solid var(--border)',boxShadow:'4px 4px 0 var(--shadow)'}}>
+          <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:7,color:'var(--textm)',marginBottom:8}}>DAYS UNTIL THE BIG DAY</div>
+          <div style={{fontSize:56,fontWeight:900,color:'var(--primary)',lineHeight:1}}>{diff>0?diff:diff===0?'TODAY!':'PASSED'}</div>
+          {diff>0&&<div style={{fontSize:13,fontWeight:700,color:'var(--textm)',marginTop:8}}>days to go 💍</div>}
+        </div>
+      )}
+      <div style={{background:'var(--card)',border:'3px solid var(--border)',boxShadow:'4px 4px 0 var(--shadow)'}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px',borderBottom:'2px solid var(--border)',background:'var(--panel)'}}>
+          <button className="px-btn px-btn-sm px-btn-ghost" onClick={()=>setViewDate(new Date(yr,mo-1,1))}>◀</button>
+          <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:7,color:'var(--text)'}}>{MONTHS[mo]} {yr}</span>
+          <button className="px-btn px-btn-sm px-btn-ghost" onClick={()=>setViewDate(new Date(yr,mo+1,1))}>▶</button>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:2,padding:10}}>
+          {DAYS.map(d=><div key={d} style={{textAlign:'center',fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)',padding:'4px 0'}}>{d}</div>)}
+          {cells.map((d,i)=>(
+            <div key={i} style={{
+              textAlign:'center',padding:'7px 2px',fontSize:13,fontWeight:d?800:400,cursor:d?'default':'initial',
+              background:isWedding(d)?'var(--primary)':isToday(d)?'var(--panel2)':'transparent',
+              color:isWedding(d)?'#fff':isToday(d)?'var(--accent)':'var(--text)',
+              border:isWedding(d)?'2px solid var(--border)':isToday(d)?'2px solid var(--accent)':'2px solid transparent',
+              boxShadow:isWedding(d)?'2px 2px 0 var(--shadow)':'none',
+            }}>{d||''}</div>
+          ))}
+        </div>
+        {wd&&<div style={{padding:'8px 14px',borderTop:'2px solid var(--border)',fontSize:12,fontWeight:700,color:'var(--textm)',textAlign:'center'}}>
+          💍 = {MONTHS[wd.getMonth()]} {wd.getDate()}, {wd.getFullYear()}
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SETTINGS
+───────────────────────────────────────── */
+function Settings({data,setData,theme,setTheme,onTips,tipsEnabled,onToggleTips,onResetTips}){
+  const [form,setForm]=useState({partner1:data.partner1,partner2:data.partner2,weddingDate:data.weddingDate,totalBudget:data.totalBudget});
+  const [confirmWipe,setConfirmWipe]=useState(false);
+  const [confirmRestore,setConfirmRestore]=useState(false);
+  const [bakeStatus,setBakeStatus]=useState('');
+  // keep form in sync when data is wiped/restored externally
+  useEffect(()=>{setForm({partner1:data.partner1,partner2:data.partner2,weddingDate:data.weddingDate,totalBudget:data.totalBudget});},[data.partner1,data.partner2,data.weddingDate,data.totalBudget]);
+  const save=()=>setData(d=>({...d,...form,totalBudget:parseFloat(form.totalBudget)||d.totalBudget}));
+
+  const ALL_PHOTO_KEYS=['hero','story1','story2','budget','registry','timeline','settings','guests','vendors','quests'];
+  const DEFAULT_ZOOM_VALS={hero:85,story1:100,story2:100,budget:100,registry:100,timeline:100,settings:100,guests:100,vendors:100,quests:100};
+
+  const bakePhotos=async()=>{
+    const photos=data.photos||{};
+    const count=ALL_PHOTO_KEYS.filter(k=>photos[k]).length;
+    if(count===0){setBakeStatus('⚠ No photos uploaded yet — upload photos first.');return;}
+    if(!window.showOpenFilePicker){setBakeStatus('❌ Requires Chrome or Edge for direct file writing.');return;}
+    setBakeStatus('⏳ Opening file picker…');
+    try{
+      const [handle]=await window.showOpenFilePicker({types:[{description:'HTML File',accept:{'text/html':['.html']}}],multiple:false});
+      setBakeStatus('⏳ Reading file…');
+      const file=await handle.getFile();
+      const original=await file.text();
+      if(!original.includes('DEFAULT_PHOTOS')){setBakeStatus('❌ Wrong file — select pixel-wedding-quest.html');return;}
+      setBakeStatus('⏳ Patching…');
+      const photoLines=['const DEFAULT_PHOTOS={'];
+      for(const k of ALL_PHOTO_KEYS){
+        const v=photos[k]||null;
+        photoLines.push(`  ${k}:${v?'"'+v+'"':'null'},`);
+      }
+      photoLines.push('};');
+      const zoomLines=['const DEFAULT_ZOOM={'];
+      for(const k of ALL_PHOTO_KEYS){
+        const z=photos[k+'Zoom']??DEFAULT_ZOOM_VALS[k]??100;
+        zoomLines.push(`  ${k}:${z},`);
+      }
+      zoomLines.push('};');
+      let patched=original
+        .replace(/const DEFAULT_PHOTOS=\{[\s\S]*?\};/,photoLines.join('\n'))
+        .replace(/const DEFAULT_ZOOM=\{[\s\S]*?\};/,zoomLines.join('\n'));
+      const writable=await handle.createWritable();
+      await writable.write(patched);
+      await writable.close();
+      setBakeStatus(`✅ ${count} photo(s) baked in permanently! Close and re-open the HTML to confirm.`);
+    }catch(err){
+      if(err.name==='AbortError'){setBakeStatus('');return;}
+      setBakeStatus('❌ '+err.message);
+    }
+  };
+
+  const backup=()=>{
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=`pixel-wedding-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},500);
+  };
+  const restore=(e)=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{try{const d=JSON.parse(ev.target.result);setData(d);alert('✅ Data restored!');}catch{alert('❌ Invalid backup file.');}};
+    reader.readAsText(file);
+    e.target.value='';
+  };
+
+  return(
+    <div className="fin">
+      <PageBanner data={data} setData={setData} photoKey="settings" title="CONFIGURE QUEST" sub="Your adventure, your rules"/>
+      <div className="page-hd" style={{display:'flex',alignItems:'flex-start',gap:10}}>
+        <div style={{flex:1}}>
+          <div className="page-eyebrow">SETTINGS</div>
+          <div className="page-title">Configure Your Quest</div>
+        </div>
+        <button className="tips-btn tips-btn-dark" onClick={onTips} style={{marginTop:8}}>?</button>
+      </div>
+
+      {/* Countdown + Calendar */}
+      <div className="px-card">
+        <div className="px-card-hd"><span className="px-card-title">📅 WEDDING COUNTDOWN</span></div>
+        <div className="px-card-body">
+          <CalendarWidget weddingDate={data.weddingDate}/>
+        </div>
+      </div>
+
+      {/* Photo management */}
+      <div className="px-card">
+        <div className="px-card-hd"><span className="px-card-title">📷 PHOTO MANAGEMENT</span></div>
+        <div className="px-card-body">
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+            <div>
+              <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--textm)',marginBottom:7,lineHeight:2}}>PORTRAIT PHOTO</div>
+              <PhotoSlotSm photo={data.photos?.portrait} label="UPLOAD PORTRAIT" photoKey="portrait" setData={setData}/>
+              <div style={{fontSize:12,color:'var(--textm)',fontWeight:700,marginTop:6}}>
+                {data.photos?.portrait?'✅ Portrait uploaded':'Click to add a portrait photo'}
+              </div>
+            </div>
+          </div>
+          {data.photos?.portrait&&(
+            <div style={{marginTop:12,display:'flex',gap:8}}>
+              <button className="px-btn px-btn-sm px-btn-danger" onClick={()=>setData(d=>({...d,photos:{...d.photos,portrait:null}}))}>Remove Portrait</button>
+            </div>
+          )}
+          <div style={{marginTop:16,paddingTop:14,borderTop:'2px solid var(--panel)'}}>
+            <div style={{fontWeight:800,fontSize:14,marginBottom:4}}>📌 Bake Photos as Permanent Defaults</div>
+            <div style={{color:'var(--textm)',fontSize:12,fontWeight:700,marginBottom:10,lineHeight:1.6}}>
+              Saves all currently-uploaded photos directly into the HTML file so they appear for every new user — no upload needed. Run this once after you finish setting up images.
+            </div>
+            <button className="px-btn" onClick={bakePhotos}>🔒 Bake Photos into HTML File</button>
+            {bakeStatus&&<div style={{marginTop:8,fontSize:12,fontWeight:700,color:bakeStatus.startsWith('✅')?'var(--hp)':bakeStatus.startsWith('❌')||bakeStatus.startsWith('⚠')?'var(--danger)':'var(--accent)'}}>{bakeStatus}</div>}
+          </div>
+        </div>
+      </div>
+
+      {/* Couple info */}
+      <div className="px-card">
+        <div className="px-card-hd"><span className="px-card-title">COUPLE INFO</span></div>
+        <div className="px-card-body">
+          <div className="fr2">
+            <div className="fg"><label className="fl">PARTNER 1</label>
+              <input className="fi" value={form.partner1} onChange={e=>setForm(f=>({...f,partner1:e.target.value}))}/>
+            </div>
+            <div className="fg"><label className="fl">PARTNER 2</label>
+              <input className="fi" value={form.partner2} onChange={e=>setForm(f=>({...f,partner2:e.target.value}))}/>
+            </div>
+          </div>
+          <div className="fr2">
+            <div className="fg"><label className="fl">WEDDING DATE</label>
+              <input className="fi" type="date" min="2000-01-01" max="9999-12-31" value={form.weddingDate} onChange={e=>setForm(f=>({...f,weddingDate:e.target.value}))}/>
+            </div>
+            <div className="fg"><label className="fl">TOTAL BUDGET ($)</label>
+              <input className="fi" type="number" value={form.totalBudget} onChange={e=>setForm(f=>({...f,totalBudget:e.target.value}))}/>
+            </div>
+          </div>
+          <button className="px-btn" onClick={save}>Save Changes</button>
+        </div>
+      </div>
+
+      {/* Theme */}
+      <div className="px-card">
+        <div className="px-card-hd"><span className="px-card-title">CHOOSE YOUR REALM</span></div>
+        <div className="px-card-body">
+          <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+            {THEMES.map(t=>(
+              <div key={t.id} onClick={()=>setTheme(t.id)} style={{
+                flex:'1 1 140px',border:`3px solid ${theme===t.id?'var(--accent)':'var(--border)'}`,
+                boxShadow:theme===t.id?'4px 4px 0 var(--accd)':'4px 4px 0 var(--shadow)',
+                padding:14,cursor:'pointer',
+                background:theme===t.id?'var(--primary)':'var(--card)',
+                transform:theme===t.id?'translate(-2px,-2px)':'none',
+              }}>
+                <div style={{display:'flex',gap:5,marginBottom:9}}>
+                  {t.c.map((c,i)=><div key={i} style={{width:20,height:20,background:c,border:'2px solid var(--border)'}}/>)}
+                </div>
+                <div style={{fontSize:15,fontWeight:900,color:theme===t.id?'#fff':'var(--text)'}}>{t.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Tips toggle */}
+      <div className="px-card">
+        <div className="px-card-hd"><span className="px-card-title">💡 PAGE TIPS</span></div>
+        <div className="px-card-body" style={{display:'flex',alignItems:'center',gap:14}}>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:800,fontSize:14}}>Auto-show tips on first visit</div>
+            <div style={{color:'var(--textm)',fontSize:13,marginTop:2}}>Show the ? tips modal automatically when navigating to a page for the first time.</div>
+          </div>
+          <div onClick={onToggleTips} style={{
+            width:46,height:26,background:tipsEnabled?'var(--primary)':'var(--border)',
+            border:'3px solid var(--border)',boxShadow:'3px 3px 0 var(--shadow)',
+            cursor:'pointer',position:'relative',flexShrink:0,
+          }}>
+            <div style={{
+              position:'absolute',top:1,left:tipsEnabled?18:1,width:18,height:18,
+              background:'#fff',border:'2px solid var(--border)',transition:'left .15s',
+            }}/>
+          </div>
+        </div>
+      </div>
+
+      {/* Data backup */}
+      <div className="px-card">
+        <div className="px-card-hd"><span className="px-card-title">💾 DATA BACKUP</span></div>
+        <div className="px-card-body" style={{display:'flex',flexDirection:'column',gap:10}}>
+          <div style={{color:'var(--textm)',fontSize:13,fontWeight:700}}>Export all your planning data as a JSON file, or restore from a previous backup.</div>
+          <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+            <button className="px-btn" onClick={backup}>⬇ Download Backup</button>
+            <label className="px-btn px-btn-ghost" style={{cursor:'pointer'}}>
+              ⬆ Restore from File
+              <input type="file" accept=".json" style={{display:'none'}} onChange={restore}/>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      {/* Danger zone */}
+      <div className="px-card" style={{border:'3px solid var(--danger)'}}>
+        <div className="px-card-hd" style={{borderBottom:'2px solid var(--danger)'}}><span className="px-card-title" style={{color:'var(--danger)'}}>⚠ DANGER ZONE</span></div>
+        <div className="px-card-body" style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
+          {confirmRestore?(
+            <div style={{display:'flex',gap:6,alignItems:'center'}}>
+              <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--danger)'}}>REPLACE ALL DATA?</span>
+              <button className="px-btn px-btn-danger" onClick={()=>{setData(INIT);setConfirmRestore(false);onResetTips();}}>✓ YES RESTORE</button>
+              <button className="px-btn px-btn-ghost" onClick={()=>setConfirmRestore(false)}>✕ Cancel</button>
+            </div>
+          ):(
+            <button className="px-btn px-btn-ghost" onClick={()=>setConfirmRestore(true)}>↺ Restore Demo Data</button>
+          )}
+          {confirmWipe?(
+            <div style={{display:'flex',gap:6,alignItems:'center'}}>
+              <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:6,color:'var(--danger)'}}>WIPE EVERYTHING?</span>
+              <button className="px-btn px-btn-danger" onClick={()=>{setData({weddingDate:'',partner1:'',partner2:'',totalBudget:0,photos:{},vendors:[],expenses:[],budgets:{},guests:[],tasks:[],timeline:[],registry:[],seatsPerTable:8});setConfirmWipe(false);onResetTips();}}>✓ YES WIPE ALL</button>
+              <button className="px-btn px-btn-ghost" onClick={()=>setConfirmWipe(false)}>✕ Cancel</button>
+            </div>
+          ):(
+            <button className="px-btn px-btn-danger" onClick={()=>setConfirmWipe(true)}>🗑 Wipe All Data</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   APP SHELL
+───────────────────────────────────────── */
+const PAGES=[
+  {id:'dashboard',icon:'🏰',label:'Quest Hub'},
+  {id:'quests',   icon:'⚔️', label:'Quests'},
+  {id:'budget',   icon:'💰', label:'Treasury'},
+  {id:'vendors',  icon:'🛡️', label:'Guild Hall'},
+  {id:'guests',   icon:'👥', label:'Fellowship'},
+  {id:'timeline', icon:'📜', label:'Day Scroll'},
+  {id:'registry', icon:'🎁', label:'Gift Chest'},
+  {id:'settings', icon:'⚙️', label:'Settings'},
+];
+
+function App(){
+  const [theme,setTheme]=useState(()=>localStorage.getItem('pwq_theme')||'forest');
+  const [page,setPage]=useState('dashboard');
+  const [data,setData]=useState(()=>{
+    try{const s=localStorage.getItem('pwq_data');return s?JSON.parse(s):INIT;}
+    catch{return INIT;}
+  });
+  const [tips,setTips]=useState(null);           // null or tab id string
+  const [tipsEnabled,setTipsEnabled]=useState(()=>{
+    const v=localStorage.getItem('pwq_tips');
+    return v===null?true:v==='1';
+  });
+  const [seenTips,setSeenTips]=useState(()=>{
+    try{const s=localStorage.getItem('pwq_seen_tips');return s?new Set(JSON.parse(s)):new Set();}
+    catch{return new Set();}
+  });
+  const {done,total,level,xpPct}=getXP(data.tasks);
+
+  useEffect(()=>{
+    document.documentElement.setAttribute('data-theme',theme);
+    localStorage.setItem('pwq_theme',theme);
+  },[theme]);
+
+  useEffect(()=>{
+    try{localStorage.setItem('pwq_data',JSON.stringify(data));}catch(e){}
+  },[data]);
+
+  useEffect(()=>{localStorage.setItem('pwq_tips',tipsEnabled?'1':'0');},[tipsEnabled]);
+  useEffect(()=>{try{localStorage.setItem('pwq_seen_tips',JSON.stringify([...seenTips]));}catch{}},[seenTips]);
+
+  // Reset tips state (called by wipe all data / restore demo data)
+  const resetTips=()=>{
+    setTipsEnabled(true);
+    setSeenTips(new Set());
+    localStorage.setItem('pwq_tips','1');
+    localStorage.removeItem('pwq_seen_tips');
+  };
+
+  // auto-show tips on first visit to each page
+  const goPage=(id)=>{
+    setPage(id);
+    if(tipsEnabled&&!seenTips.has(id)){
+      setSeenTips(s=>new Set([...s,id]));
+      setTips(id);
+    }
+  };
+
+  const openTips=(id)=>setTips(id);
+  const closeTips=()=>setTips(null);
+
+  return(
+    <div className="app">
+      {/* ── Sidebar ── */}
+      <div className="sidebar">
+        <div className="sb-logo">
+          <span className="sb-ring">💍</span>
+          <div className="sb-title">PIXEL<br/>WEDDING<br/>QUEST</div>
+          <div className="theme-row" style={{marginTop:12,borderTop:'2px solid rgba(255,255,255,.1)',paddingTop:10}}>
+            {THEMES.map(t=>(
+              <button key={t.id} className={`theme-btn ${theme===t.id?'on':''}`}
+                style={{background:t.c[0]}} onClick={()=>setTheme(t.id)} title={t.label}/>
+            ))}
+          </div>
+        </div>
+
+        <div className="sb-nav">
+          <div className="nav-sec-lbl">NAVIGATE</div>
+          {PAGES.map(p=>(
+            <div key={p.id} className={`nav-item ${page===p.id?'on':''}`} onClick={()=>goPage(p.id)}>
+              <span className="nav-icon">{p.icon}</span>
+              <span>{p.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="sb-bottom">
+          <div className="sb-xp">
+            <div className="sb-xp-label">
+              <span>Level {level}</span>
+              <span>{done}/{total}</span>
+            </div>
+            <div className="sb-xp-sub">PLANNING XP</div>
+            <div className="sb-xp-track">
+              <div className="sb-xp-fill" style={{width:`${xpPct}%`}}/>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Main ── */}
+      <div className="main">
+        <div className="content">
+          {page==='dashboard'&&<Dashboard data={data} setData={setData} theme={theme} onTips={()=>openTips('dashboard')}/>}
+          {page==='quests'   &&<QuestBoard data={data} setData={setData} onTips={()=>openTips('quests')}/>}
+          {page==='budget'   &&<Budget data={data} setData={setData} theme={theme} onTips={()=>openTips('budget')}/>}
+          {page==='vendors'  &&<Vendors data={data} setData={setData} onTips={()=>openTips('vendors')}/>}
+          {page==='guests'   &&<Guests data={data} setData={setData} onTips={()=>openTips('guests')}/>}
+          {page==='timeline' &&<DayScroll data={data} setData={setData} onTips={()=>openTips('timeline')}/>}
+          {page==='registry' &&<Registry data={data} setData={setData} onTips={()=>openTips('registry')}/>}
+          {page==='settings' &&<Settings data={data} setData={setData} theme={theme} setTheme={setTheme} onTips={()=>openTips('settings')} tipsEnabled={tipsEnabled} onToggleTips={()=>setTipsEnabled(v=>!v)} onResetTips={resetTips}/>}
+        </div>
+      </div>
+
+      {/* ── Tips Modal ── */}
+      {tips&&<TipsModal tab={tips} onClose={closeTips} onDisable={()=>{setTipsEnabled(false);closeTips();}}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

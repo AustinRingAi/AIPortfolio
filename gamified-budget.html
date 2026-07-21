@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Quest — Gamified Planner</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --primary:#7c3aed;--primary-glow:rgba(124,58,237,.35);
+  --secondary:#06b6d4;--accent:#f59e0b;
+  --bg:#0f0f1a;--surface:#1a1a2e;--surface2:#16213e;
+  --text:#e2e8f0;--text-muted:#94a3b8;--border:#2d3748;
+  --success:#10b981;--danger:#ef4444;--warning:#f59e0b;
+}
+*{font-family:'Segoe UI',system-ui,sans-serif;box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:4px}
+
+.theme-cyberpunk{--primary:#ff2d78;--primary-glow:rgba(255,45,120,.35);--secondary:#00f5ff;--accent:#bf5fff;--bg:#0a0a1a;--surface:#12122a;--surface2:#0d0d22;--border:#2a1a3e}
+.theme-fantasy{--primary:#ffd700;--primary-glow:rgba(255,215,0,.3);--secondary:#a855f7;--accent:#2dd4bf;--bg:#1a0e2e;--surface:#221535;--surface2:#1c1030;--border:#3d2060}
+.theme-arcade{--primary:#ff69b4;--primary-glow:rgba(255,105,180,.35);--secondary:#00ffff;--accent:#39ff14;--bg:#000;--surface:#0d0d0d;--surface2:#111;--border:#1a1a1a}
+.theme-dark{--primary:#39ff14;--primary-glow:rgba(57,255,20,.3);--secondary:#8b5cf6;--accent:#ef4444;--bg:#0d0d0d;--surface:#141414;--surface2:#111;--border:#1f1f1f}
+.theme-nature{--primary:#22c55e;--primary-glow:rgba(34,197,94,.3);--secondary:#3b82f6;--accent:#eab308;--bg:#071e12;--surface:#0d2a1a;--surface2:#0a2215;--border:#1a3d28}
+
+.glow{box-shadow:0 0 20px var(--primary-glow),0 0 40px var(--primary-glow)}
+.glow-sm{box-shadow:0 0 8px var(--primary-glow)}
+.text-glow{text-shadow:0 0 10px var(--primary),0 0 20px var(--primary)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card-dark{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px}
+
+.btn{padding:8px 18px;border-radius:8px;font-weight:600;font-size:.85rem;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{filter:brightness(1.15);box-shadow:0 0 12px var(--primary-glow)}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:5px 12px;font-size:.78rem}
+
+.xp-bar{height:6px;background:var(--border);border-radius:4px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:4px;transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+
+.prog-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s ease}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 8px var(--primary-glow)}50%{box-shadow:0 0 24px var(--primary-glow),0 0 40px var(--primary-glow)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeToast{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-40px) scale(.8)}}
+@keyframes floatUp{0%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}60%{opacity:1;transform:translateX(-50%) translateY(-36px) scale(1.15)}100%{opacity:0;transform:translateX(-50%) translateY(-70px) scale(.85)}}
+@keyframes achFull{0%{opacity:0;transform:translate(-50%,calc(-50% + 18px)) scale(.88)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}18%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,calc(-50% - 30px))}}
+
+.animate-in{animation:slideUp .3s ease}
+.animate-float{animation:float 3s ease-in-out infinite}
+.animate-pulse-glow{animation:pulse-glow 2s ease-in-out infinite}
+.float-text{animation:floatUp 1.3s ease-out forwards;position:fixed;pointer-events:none;z-index:99996;font-weight:900;font-size:1rem;white-space:nowrap;transform:translateX(-50%)}
+
+.shimmer{background:linear-gradient(90deg,var(--surface) 25%,var(--primary-glow) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 2s infinite}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9999;backdrop-filter:blur(8px)}
+.modal{background:var(--surface);border:1px solid var(--primary);border-radius:16px;padding:28px;max-width:480px;width:92%;max-height:90vh;overflow-y:auto;box-shadow:0 0 40px var(--primary-glow)}
+
+/* achievement unlock banner */
+.ach-banner{position:fixed;left:50%;z-index:99990;pointer-events:none;background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 40px rgba(0,0,0,.45),0 0 24px rgba(245,158,11,.25);animation:achFull 3.8s ease forwards;width:340px;max-width:90vw;box-sizing:border-box}
+
+.nav-tab{padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.82rem;transition:all .2s;border:1px solid transparent;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nav-tab:hover{background:var(--surface2);color:var(--primary)}
+.nav-tab.active{background:var(--primary);color:#fff;box-shadow:0 0 12px var(--primary-glow)}
+
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700}
+.badge-xp{background:rgba(124,58,237,.25);color:var(--primary);border:1px solid var(--primary)}
+.badge-coin{background:rgba(245,158,11,.2);color:var(--accent);border:1px solid var(--accent)}
+.badge-rare{background:rgba(6,182,212,.2);color:var(--secondary);border:1px solid var(--secondary)}
+.badge-common{background:var(--surface2);color:var(--text-muted);border:1px solid var(--border)}
+.badge-legendary{background:linear-gradient(135deg,rgba(255,215,0,.3),rgba(255,165,0,.3));color:#ffd700;border:1px solid #ffd700}
+
+.ach-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;align-items:center;gap:12px;transition:all .2s}
+.ach-card.unlocked{border-color:var(--primary);background:rgba(124,58,237,.08)}
+.ach-card.locked{opacity:.5;filter:grayscale(.6)}
+
+.quest-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;transition:all .2s}
+.quest-card:hover{border-color:var(--secondary)}
+.stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+
+.inp{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-size:.88rem;outline:none;transition:border .2s}
+.inp:focus{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-glow)}
+.inp::placeholder{color:var(--text-muted)}
+select.inp option{background:var(--surface)}
+
+.toast-container{position:fixed;top:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--surface);border:1px solid var(--primary);border-radius:10px;padding:12px 16px;font-size:.85rem;font-weight:600;min-width:220px;box-shadow:0 0 20px var(--primary-glow);pointer-events:auto;display:flex;align-items:center;gap:8px}
+
+.level-ring{width:64px;height:64px;border-radius:50%;border:3px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;box-shadow:0 0 16px var(--primary-glow);flex-shrink:0}
+.coin-display{display:inline-flex;align-items:center;gap:4px;background:rgba(245,158,11,.15);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;font-weight:700;color:var(--accent);font-size:.9rem}
+
+.shop-item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:all .2s}
+.shop-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+.shop-item.owned{border-color:var(--success)}
+.shop-item.equipped{border-color:var(--primary);background:rgba(124,58,237,.1)}
+
+.streak-badge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(245,158,11,.2));border:1px solid #f97316;border-radius:999px;padding:3px 10px;font-weight:700;color:#f97316;font-size:.85rem}
+.avatar-display{width:56px;height:56px;border-radius:50%;background:var(--surface2);border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0}
+
+/* health score ring */
+.health-ring{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:900;font-size:1.4rem;flex-shrink:0}
+
+/* AURA ANIMATIONS */
+@keyframes aura-stars{0%,100%{box-shadow:0 0 10px #fff,0 0 22px #ffd700,0 0 44px rgba(255,215,0,.35)}50%{box-shadow:0 0 20px #fff,0 0 40px #ffd700,0 0 70px rgba(255,215,0,.55)}}
+@keyframes aura-wave{0%,100%{box-shadow:0 0 10px #38bdf8,0 0 24px #0ea5e9,0 0 44px rgba(14,165,233,.35)}50%{box-shadow:0 0 20px #7dd3fc,0 0 44px #0ea5e9,0 0 70px rgba(56,189,248,.55)}}
+@keyframes aura-ice{0%,100%{box-shadow:0 0 10px #bae6fd,0 0 24px #7dd3fc,0 0 44px rgba(125,211,252,.35)}50%{box-shadow:0 0 20px #e0f2fe,0 0 44px #38bdf8,0 0 70px rgba(186,230,253,.6)}}
+.aura-stars{animation:aura-stars 2s ease-in-out infinite;border-color:#ffd700!important}
+.aura-wave{animation:aura-wave 2s ease-in-out infinite;border-color:#0ea5e9!important}
+.aura-ice{animation:aura-ice 2.5s ease-in-out infinite;border-color:#bae6fd!important}
+
+/* EQUIP SLOT */
+.equip-slot{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;text-align:center;min-width:72px;transition:border .2s}
+.equip-slot.active{border-color:var(--primary);background:rgba(124,58,237,.08)}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.75rem;color:var(--text-muted);text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border)}
+td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:.85rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+
+@media(max-width:640px){
+  .nav-tab span{display:none}
+  .modal{padding:20px}
+  .hide-mobile{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const{useState,useEffect,useRef,useCallback,useMemo}=React;
+
+// ═══════════════════════════════════════════════════
+// SOUND ENGINE  (Web Audio API — no external files)
+// ═══════════════════════════════════════════════════
+const SFX=(() => {
+  let actx=null;
+  const ac=()=>{
+    if(!actx)try{actx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}
+    if(actx?.state==='suspended')actx.resume();
+    return actx;
+  };
+  const n=(freq,type='sine',start=0,dur=.3,vol=.18)=>{
+    const c=ac();if(!c)return;
+    const o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);
+    o.type=type;
+    o.frequency.setValueAtTime(freq,c.currentTime+start);
+    g.gain.setValueAtTime(0,c.currentTime+start);
+    g.gain.linearRampToValueAtTime(vol,c.currentTime+start+.01);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+start+dur);
+    o.start(c.currentTime+start);
+    o.stop(c.currentTime+start+dur+.03);
+  };
+  return {
+    achievement:()=>{[[523,0],[659,.1],[784,.2],[1047,.33]].forEach(([f,t])=>n(f,'sine',t,.4,.2));n(1568,.44,.18,.08);},
+    legendary:()=>{[[523,0],[659,.07],[784,.14],[1047,.22],[1319,.32],[1568,.43],[2093,.56]].forEach(([f,t])=>n(f,'sine',t,.45,.24));n(2637,.65,.22,.1);},
+    levelUp:()=>{[[330,0],[392,.08],[494,.16],[587,.24],[698,.32],[784,.42],[988,.54],[1175,.66],[1568,.8]].forEach(([f,t])=>n(f,'triangle',t,.28,.16));},
+    quest:()=>{[[784,0],[1047,.1],[1319,.22]].forEach(([f,t])=>n(f,'sine',t,.28,.18));},
+    coin:()=>{[[2093,0],[2637,.05],[3136,.1]].forEach(([f,t])=>n(f,'sine',t,.12,.12));},
+    purchase:()=>{n(1047,'sine',0,.08,.2);n(2093,'sine',.07,.1,.15);n(1319,'sine',.16,.15,.12);},
+    xp:()=>{n(1319,'sine',0,.07,.07);},
+    error:()=>{n(220,'sawtooth',0,.1,.14);n(165,'sawtooth',.09,.15,.1);},
+    streak:(s)=>{const base=Math.min(s,8);for(let i=0;i<base;i++)n(330+i*90,'sine',i*.055,.18,.12);},
+    login:()=>{[[440,0],[554,.07],[659,.14]].forEach(([f,t])=>n(f,'sine',t,.2,.14));},
+  };
+})();
+
+// ═══════════════════════════════════════════════════
+// PARTICLE ENGINE  (Canvas overlay — no React)
+// ═══════════════════════════════════════════════════
+const Particles=(() => {
+  const cvs=document.createElement('canvas');
+  cvs.style.cssText='position:fixed;top:0;left:0;pointer-events:none;z-index:99997';
+  document.body.appendChild(cvs);
+  const ctx2=cvs.getContext('2d');
+  let W=cvs.width=window.innerWidth,H=cvs.height=window.innerHeight;
+  window.addEventListener('resize',()=>{W=cvs.width=window.innerWidth;H=cvs.height=window.innerHeight;});
+
+  let pool=[];
+
+  const star=(ctx,cx,cy,r,ir)=>{
+    ctx.beginPath();
+    let rot=-Math.PI/2,step=Math.PI/5;
+    for(let i=0;i<10;i++){
+      const rad=i%2===0?r:ir;
+      ctx.lineTo(cx+Math.cos(rot)*rad,cy+Math.sin(rot)*rad);
+      rot+=step;
+    }
+    ctx.closePath();
+  };
+
+  class P{
+    constructor(x,y,vx,vy,color,size,shape,life,grav=.15,drag=.96){
+      Object.assign(this,{x,y,vx,vy,color,size,shape,life,ml:life,grav,drag,rot:Math.random()*6.28,rs:(Math.random()-.5)*.25});
+    }
+    tick(){this.x+=this.vx;this.y+=this.vy;this.vy+=this.grav;this.vx*=this.drag;this.vy*=this.drag;this.rot+=this.rs;this.life--;}
+    draw(){
+      const a=Math.max(0,this.life/this.ml);
+      ctx2.globalAlpha=a;ctx2.fillStyle=this.color;
+      if(this.shape==='circle'){ctx2.beginPath();ctx2.arc(this.x,this.y,this.size*(.4+.6*a),0,6.28);ctx2.fill();}
+      else if(this.shape==='star'){ctx2.save();ctx2.translate(this.x,this.y);ctx2.rotate(this.rot);star(ctx2,0,0,this.size,this.size*.45);ctx2.fill();ctx2.restore();}
+      else{ctx2.save();ctx2.translate(this.x,this.y);ctx2.rotate(this.rot);ctx2.fillRect(-this.size*.5,-this.size*.3,this.size,this.size*.6);ctx2.restore();}
+      ctx2.globalAlpha=1;
+    }
+  }
+
+  const loop=()=>{
+    ctx2.clearRect(0,0,W,H);
+    pool=pool.filter(p=>p.life>0);
+    pool.forEach(p=>{p.tick();p.draw();});
+    requestAnimationFrame(loop);
+  };
+  loop();
+
+  const burst=(x,y,{count=30,colors,shapes=['rect','circle','star'],speed=9,life=80,size=8,grav=.18}={})=>{
+    for(let i=0;i<count;i++){
+      const a=(i/count)*6.28+(Math.random()-.5)*.8;
+      const spd=speed*(.5+Math.random()*.8);
+      pool.push(new P(x,y,Math.cos(a)*spd,Math.sin(a)*spd-speed*.25,colors[i%colors.length],size*(.5+Math.random()*.7),shapes[i%shapes.length],life+Math.random()*30,grav));
+    }
+  };
+
+  return {
+    achievement(rarity='common'){
+      const cx=W/2,cy=H*.45;
+      const cfg={
+        common:{count:45,colors:['#7c3aed','#06b6d4','#fff','#a855f7'],speed:10,life:90,size:9},
+        rare:  {count:75,colors:['#06b6d4','#a855f7','#fff','#2dd4bf'],speed:13,life:115,size:11},
+        legendary:{count:130,colors:['#ffd700','#ff6b35','#ff2d78','#fff','#fbbf24'],shapes:['star','star','circle','rect'],speed:17,life:145,size:13,grav:.12},
+      };
+      const c=cfg[rarity]||cfg.common;
+      burst(cx,cy,c);
+      if(rarity==='legendary'){
+        for(let i=0;i<12;i++){const a=(i/12)*6.28;burst(cx+Math.cos(a)*110,cy+Math.sin(a)*110,{count:8,colors:['#ffd700','#fff'],shapes:['star'],speed:5,life:70,size:7});}
+      }
+    },
+    levelUp(){
+      const cx=W/2,cy=H/2;
+      burst(cx,cy,{count:160,colors:['#7c3aed','#06b6d4','#f59e0b','#fff','#a855f7','#10b981'],shapes:['star','rect','circle'],speed:20,life:170,size:12,grav:.11});
+      for(let i=0;i<8;i++){const a=(i/8)*6.28;burst(cx+Math.cos(a)*W*.38,cy+Math.sin(a)*H*.38,{count:14,colors:['#7c3aed','#fff'],shapes:['star','circle'],speed:7,life:75,size:7});}
+    },
+    quest(){
+      burst(W/2,H*.45,{count:55,colors:['#06b6d4','#2dd4bf','#fff','#a5f3fc'],shapes:['star','circle'],speed:11,life:105,size:10});
+    },
+    purchase(){
+      burst(W/2,H/2,{count:45,colors:['#ffd700','#fbbf24','#f59e0b','#fff'],shapes:['circle','star','rect'],speed:11,life:95,size:10});
+    },
+    coins(x,y){
+      const cx=x??W/2,cy=y??H/2;
+      for(let i=0;i<22;i++){
+        const a=-Math.PI/2+(Math.random()-.5)*Math.PI;
+        const spd=5+Math.random()*9;
+        pool.push(new P(cx,cy,Math.cos(a)*spd,Math.sin(a)*spd,['#ffd700','#fbbf24','#f59e0b'][i%3],12+Math.random()*5,'circle',65+Math.random()*25,.45,.91));
+      }
+    },
+    xp(){
+      burst(W*.84,70,{count:14,colors:['#7c3aed','#a855f7','#fff'],shapes:['circle','star'],speed:4,life:50,size:5,grav:.04});
+    },
+    login(){
+      burst(W/2,H*.4,{count:35,colors:['#f97316','#fbbf24','#fff','#ef4444'],shapes:['star','circle'],speed:9,life:90,size:9});
+    },
+  };
+})();
+
+// ═══════════════════════════════════════════════════
+// IndexedDB
+// ═══════════════════════════════════════════════════
+const IDB=(() => {
+  const NAME='BudgetQuest_v1',STORE='data';
+  const open=()=>new Promise((res,rej)=>{const r=indexedDB.open(NAME,1);r.onupgradeneeded=e=>e.target.result.createObjectStore(STORE);r.onsuccess=e=>res(e.target.result);r.onerror=()=>rej(r.error);});
+  return {
+    set:async(k,v)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(v,k);t.oncomplete=res;t.onerror=rej;});},
+    get:async(k)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction(STORE,'readonly');const r=t.objectStore(STORE).get(k);r.onsuccess=()=>res(r.result);r.onerror=rej;});},
+  };
+})();
+
+// ═══════════════════════════════════════════════════
+// GAME CONFIG
+// ═══════════════════════════════════════════════════
+const XP_TABLE=Array.from({length:50},(_,i)=>Math.floor(100*(i+1)*1.4));
+const getLevelFromXP=xp=>{let lv=1;for(let i=0;i<50;i++){if(xp>=XP_TABLE.slice(0,i+1).reduce((a,b)=>a+b,0))lv=i+2;else break;}return Math.min(lv,50);};
+const getXPForLevel=lv=>{let t=0;for(let i=0;i<lv-1;i++)t+=XP_TABLE[i];return t;};
+const getXPProgress=(xp,lv)=>{const s=getXPForLevel(lv),nx=getXPForLevel(lv+1);return{current:xp-s,needed:nx-s,pct:Math.min(100,((xp-s)/(nx-s))*100)};};
+
+const THEMES=[{id:'default',name:'Galaxy',emoji:'🌌'},{id:'cyberpunk',name:'Cyberpunk',emoji:'🌆'},{id:'fantasy',name:'Fantasy RPG',emoji:'⚔️'},{id:'arcade',name:'Retro Arcade',emoji:'🕹️'},{id:'dark',name:'Dark Gaming',emoji:'💀'},{id:'nature',name:'Fantasy Nature',emoji:'🌿'}];
+const AVATARS=['🧙','🦸','🧝','🧜','🧚','🏴‍☠️','🤖','👾','🦊','🐲','🦁','🐺','🦅','🌟','💎','🔥','⚡','🌙','🌈','🎭'];
+const AVATAR_TITLES=['Novice Saver','Budget Apprentice','Coin Collector','Expense Tracker','Savings Scout','Quest Seeker','Gold Gatherer','Treasure Hunter','Budget Knight','Finance Wizard','Money Mage','Wealth Warrior','Fortune Seeker','Budget Champion','Economy Expert','Finance Master','Budget Legend','Wealth Wizard','Economy Elder','Budget God'];
+
+const ACHIEVEMENTS=[
+  {id:'first_entry',name:'First Steps',desc:'Log your first transaction',emoji:'👣',xp:50,coins:10,rarity:'common'},
+  {id:'budget_starter',name:'Budget Starter',desc:'Create your first budget',emoji:'📋',xp:75,coins:15,rarity:'common'},
+  {id:'saver_100',name:'Century Saver',desc:'Save $100 total',emoji:'💯',xp:100,coins:25,rarity:'common'},
+  {id:'saver_1000',name:'Grand Saver',desc:'Save $1,000 total',emoji:'💰',xp:300,coins:75,rarity:'rare'},
+  {id:'saver_10000',name:'Savings Champion',desc:'Save $10,000 total',emoji:'🥇',xp:1000,coins:250,rarity:'legendary'},
+  {id:'streak_7',name:'Week Warrior',desc:'7-day login streak',emoji:'🔥',xp:150,coins:30,rarity:'common'},
+  {id:'streak_30',name:'Monthly Master',desc:'30-day login streak',emoji:'📅',xp:500,coins:100,rarity:'rare'},
+  {id:'streak_100',name:'Century Streak',desc:'100-day login streak',emoji:'💫',xp:2000,coins:400,rarity:'legendary'},
+  {id:'quests_10',name:'Quest Seeker',desc:'Complete 10 quests',emoji:'🗺️',xp:200,coins:40,rarity:'common'},
+  {id:'quests_50',name:'Quest Champion',desc:'Complete 50 quests',emoji:'🧭',xp:750,coins:150,rarity:'rare'},
+  {id:'level_10',name:'Rising Hero',desc:'Reach level 10',emoji:'⭐',xp:0,coins:50,rarity:'common'},
+  {id:'level_25',name:'Veteran',desc:'Reach level 25',emoji:'🎖️',xp:0,coins:150,rarity:'rare'},
+  {id:'level_50',name:'Budget Legend',desc:'Reach level 50',emoji:'🏅',xp:0,coins:500,rarity:'legendary'},
+  {id:'income_set',name:'Money Incoming',desc:'Log your first income source',emoji:'💵',xp:50,coins:10,rarity:'common'},
+  {id:'goal_met',name:'Goal Getter',desc:'Hit a savings goal',emoji:'🎯',xp:200,coins:50,rarity:'common'},
+  {id:'goals_5',name:'Goal Machine',desc:'Hit 5 savings goals',emoji:'🚀',xp:500,coins:120,rarity:'rare'},
+  {id:'no_spend',name:'No Spend Day',desc:'Log zero expenses in a day',emoji:'🧊',xp:100,coins:20,rarity:'common'},
+  {id:'under_budget',name:'Under Budget',desc:'Spend less than budgeted in 3 categories',emoji:'✂️',xp:300,coins:60,rarity:'rare'},
+  {id:'categories_5',name:'Category Pro',desc:'Use 5 different expense categories',emoji:'🗂️',xp:150,coins:30,rarity:'common'},
+  {id:'export_data',name:'Data Guardian',desc:'Export your data backup',emoji:'💾',xp:75,coins:15,rarity:'common'},
+  {id:'shop_first',name:'First Purchase',desc:'Buy something from the shop',emoji:'🏪',xp:50,coins:0,rarity:'common'},
+  {id:'theme_change',name:'Style Icon',desc:'Change your theme',emoji:'🎨',xp:25,coins:5,rarity:'common'},
+  {id:'income_5',name:'Income Streams',desc:'Log 5 different income entries',emoji:'💸',xp:150,coins:35,rarity:'common'},
+  {id:'transactions_100',name:'Transaction Titan',desc:'Log 100 total transactions',emoji:'⚡',xp:500,coins:100,rarity:'rare'},
+  {id:'net_positive',name:'Net Positive',desc:'Achieve positive net balance',emoji:'📈',xp:250,coins:50,rarity:'common'},
+  {id:'legendary_1',name:'Legendary Taste',desc:'Unlock your first legendary shop item',emoji:'🔱',xp:400,coins:100,rarity:'rare'},
+  {id:'legendary_2',name:'Legendary Collector',desc:'Unlock 2 legendary shop items',emoji:'🌠',xp:800,coins:200,rarity:'legendary'},
+  {id:'rare_first',name:'Rare Find',desc:'Buy your first rare shop item',emoji:'💎',xp:150,coins:35,rarity:'common'},
+  {id:'rare_3',name:'Rare Collector',desc:'Own 3 rare shop items',emoji:'🔮',xp:350,coins:80,rarity:'rare'},
+  {id:'common_3',name:'Getting Equipped',desc:'Own 3 common shop items',emoji:'🎒',xp:120,coins:25,rarity:'common'},
+];
+
+const QUESTS_POOL={
+  daily:[
+    {id:'log_expense',name:'Daily Logger',desc:'Log at least 1 expense today',emoji:'📝',xp:30,coins:8,target:1,type:'expense_count'},
+    {id:'log_income',name:'Income Entry',desc:'Log at least 1 income today',emoji:'💵',xp:25,coins:6,target:1,type:'income_count'},
+    {id:'check_budget',name:'Budget Check',desc:'Visit the budget dashboard',emoji:'📊',xp:20,coins:5,target:1,type:'visit'},
+    {id:'log_3',name:'Triple Logger',desc:'Log 3 transactions today',emoji:'✏️',xp:50,coins:12,target:3,type:'tx_count'},
+    {id:'savings_day',name:'Savings Day',desc:'Add to your savings today',emoji:'🐷',xp:40,coins:10,target:1,type:'savings_count'},
+  ],
+  weekly:[
+    {id:'week_log_10',name:'Weekly Grind',desc:'Log 10 transactions this week',emoji:'⚡',xp:150,coins:35,target:10,type:'tx_count_week'},
+    {id:'week_budget',name:'Budget Master',desc:'Stay under budget in 3 categories',emoji:'🎯',xp:200,coins:50,target:3,type:'under_budget_cats'},
+    {id:'week_savings',name:'Save It Up',desc:'Add to savings 3 times this week',emoji:'💎',xp:180,coins:45,target:3,type:'savings_week'},
+    {id:'week_streak',name:'Dedicated Tracker',desc:'Log in 5 days this week',emoji:'🔥',xp:120,coins:30,target:5,type:'login_days'},
+    {id:'week_categories',name:'Category Explorer',desc:'Use 4 different categories this week',emoji:'🗂️',xp:160,coins:40,target:4,type:'categories_week'},
+  ],
+};
+
+const SHOP_ITEMS=[
+  {id:'hat_crown',name:'Crown',emoji:'👑',cost:200,type:'hat',rarity:'rare'},
+  {id:'hat_wizard',name:'Top Hat',emoji:'🎩',cost:150,type:'hat',rarity:'common'},
+  {id:'hat_pirate',name:'Sun Hat',emoji:'👒',cost:120,type:'hat',rarity:'common'},
+  {id:'pet_dragon',name:'Unicorn Pet',emoji:'🦄',cost:500,type:'pet',rarity:'legendary'},
+  {id:'pet_cat',name:'Lucky Cat',emoji:'🐱',cost:200,type:'pet',rarity:'common'},
+  {id:'pet_fox',name:'Parrot Companion',emoji:'🦜',cost:300,type:'pet',rarity:'rare'},
+  {id:'bg_stars',name:'Starfield Aura',emoji:'✨',cost:250,type:'background',rarity:'rare'},
+  {id:'bg_fire',name:'Wave Aura',emoji:'🌊',cost:350,type:'background',rarity:'rare'},
+  {id:'bg_ice',name:'Ice Aura',emoji:'❄️',cost:350,type:'background',rarity:'rare'},
+  {id:'title_legend',name:'Legend Title',emoji:'🏆',cost:1000,type:'title',rarity:'legendary'},
+  {id:'title_master',name:'Budget Master Title',emoji:'💼',cost:400,type:'title',rarity:'rare'},
+  {id:'acc_sword',name:'Blade',emoji:'⚔️',cost:180,type:'accessory',rarity:'common'},
+  {id:'acc_shield',name:'Guardian Shield',emoji:'🛡️',cost:200,type:'accessory',rarity:'common'},
+  {id:'acc_staff',name:'Wizard Staff',emoji:'🪄',cost:280,type:'accessory',rarity:'rare'},
+  {id:'acc_bow',name:"Hunter's Bow",emoji:'🏹',cost:260,type:'accessory',rarity:'rare'},
+];
+
+const CATEGORIES=['Housing','Food','Transport','Entertainment','Health','Education','Shopping','Utilities','Other'];
+const CAT_EMOJI={Housing:'🏠',Food:'🍔',Transport:'🚗',Entertainment:'🎮',Health:'💊',Education:'📚',Shopping:'🛍️',Utilities:'💡',Other:'📦'};
+
+const TIPS={
+  dashboard:{title:'📊 Dashboard',emoji:'📊',tips:[
+    {icon:'💵',text:'Your income, expenses, net balance, and savings update live as you log transactions.'},
+    {icon:'💪',text:'Click the Health Score card to see a full breakdown of your budget health.'},
+    {icon:'🎯',text:'Add savings goals in the Budget tab — they appear here as progress bars.'},
+    {icon:'⚡',text:'Recent transactions from all categories are listed at the bottom.'},
+  ]},
+  budget:{title:'💰 Budget',emoji:'💰',tips:[
+    {icon:'✏️',text:'Press Enter after typing an amount to add an entry quickly without clicking.'},
+    {icon:'↩',text:'An Undo button appears for 30 seconds after any entry — use it if you make a mistake.'},
+    {icon:'📅',text:'Switch to Monthly Limits to set spending caps per category and track if you go over.'},
+    {icon:'🎯',text:'Add Goals to track what you\'re saving toward — progress shows on the Dashboard.'},
+  ]},
+  quests:{title:'⚔️ Quests',emoji:'⚔️',tips:[
+    {icon:'⚡',text:'Daily quests reset every morning. Complete them for XP and coins.'},
+    {icon:'🗓',text:'Weekly quests reset every Monday and give bigger rewards.'},
+    {icon:'📈',text:'Quest progress advances automatically as you log transactions — no manual tracking needed.'},
+    {icon:'🏆',text:'Completing 10 and 50 total quests unlocks special achievements.'},
+  ]},
+  achievements:{title:'🏆 Achievements',emoji:'🏆',tips:[
+    {icon:'🔒',text:'Locked achievements show their unlock condition — work toward them as you use the app.'},
+    {icon:'👑',text:'Legendary achievements give the biggest XP and coin rewards.'},
+    {icon:'✅',text:'Achievements unlock automatically — XP and coins are added instantly when triggered.'},
+    {icon:'💰',text:'Rare and legendary unlocks trigger a particle burst and a pop-up banner!'},
+  ]},
+  shop:{title:'🛍️ Shop',emoji:'🛍️',tips:[
+    {icon:'🎩',text:'Hats appear above your avatar icon in the Profile tab.'},
+    {icon:'🐾',text:'Pets appear below-right of your avatar. Only one can be equipped at a time.'},
+    {icon:'✨',text:'Auras glow around both your avatar and the level ring in the header bar.'},
+    {icon:'⚔️',text:'Accessories appear to the left of your avatar. Great for showing off your style!'},
+    {icon:'📛',text:'Titles replace your rank text shown under your name on the Profile page.'},
+  ]},
+  profile:{title:'👤 Profile',emoji:'👤',tips:[
+    {icon:'🖼️',text:'Click your avatar emoji to open the picker and choose a new icon.'},
+    {icon:'✏️',text:'Click your name to edit it — press Enter or the Save button to confirm.'},
+    {icon:'🎮',text:'The Equipped section at the bottom shows every cosmetic you currently have active.'},
+    {icon:'💾',text:'Export your data regularly from the Data Management section as a safety backup.'},
+  ]},
+};
+
+const defaultState=()=>({
+  player:{name:'Hero',avatar:'🧙',title:'',level:1,xp:0,coins:100,streak:0,lastLogin:'',longestStreak:0},
+  achievements:[],
+  quests:{daily:[],weekly:[],lastReset:{daily:'',weekly:''},completedTotal:0},
+  inventory:[],equipped:{hat:'',pet:'',background:'',accessory:'',title:''},
+  budget:{income:[],expenses:[],savings:[],goals:[],monthlyBudgets:{}},
+  stats:{totalTransactions:0,categoriesUsed:[],visitedDashboard:false,goalsHit:0,loginDays:[]},
+  settings:{theme:'default',sounds:true,notifications:true,tipsEnabled:true,tipsSeen:[]},
+  meta:{created:new Date().toISOString(),lastSave:''},
+});
+
+const demoState=()=>{
+  const m=today().slice(0,7);
+  const d=defaultState();
+  return{...d,
+    player:{...d.player,level:3,xp:580,coins:340,streak:3,longestStreak:5},
+    budget:{
+      income:[
+        {id:uid(),amount:4500,date:`${m}-01`,note:'Monthly salary',category:'',source:'Salary'},
+        {id:uid(),amount:850,date:`${m}-05`,note:'Freelance project',category:'',source:'Freelance'},
+        {id:uid(),amount:500,date:`${m}-10`,note:'Side project',category:'',source:'Other'},
+      ],
+      expenses:[
+        {id:uid(),amount:1200,date:`${m}-01`,note:'Rent',category:'Housing'},
+        {id:uid(),amount:120,date:`${m}-02`,note:'Groceries',category:'Food'},
+        {id:uid(),amount:60,date:`${m}-03`,note:'Electric bill',category:'Utilities'},
+        {id:uid(),amount:55,date:`${m}-05`,note:'Gas fill-up',category:'Transport'},
+        {id:uid(),amount:90,date:`${m}-07`,note:'Dinner out',category:'Food'},
+        {id:uid(),amount:150,date:`${m}-10`,note:'Internet & phone',category:'Utilities'},
+        {id:uid(),amount:120,date:`${m}-12`,note:'Doctor visit',category:'Health'},
+        {id:uid(),amount:75,date:`${m}-14`,note:'Programming book',category:'Education'},
+        {id:uid(),amount:95,date:`${m}-16`,note:'New shoes',category:'Shopping'},
+      ],
+      savings:[
+        {id:uid(),amount:400,date:`${m}-01`,note:'Emergency fund',category:'',source:''},
+        {id:uid(),amount:250,date:`${m}-15`,note:'Vacation fund',category:'',source:''},
+      ],
+      goals:[
+        {id:uid(),name:'Emergency Fund',target:5000,emoji:'🛡️',created:`${m}-01`},
+        {id:uid(),name:'Vacation',target:2000,emoji:'✈️',created:`${m}-01`},
+      ],
+      monthlyBudgets:{[`${m}`]:{Housing:1300,Food:400,Transport:150,Entertainment:100,Health:200,Education:200,Shopping:200,Utilities:250,Other:100}},
+    },
+    stats:{...d.stats,totalTransactions:14,categoriesUsed:['Housing','Food','Utilities','Transport','Health','Education','Shopping'],visitedDashboard:true,loginDays:[today()]},
+  };
+};
+
+const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2}).format(n||0);
+const dateStr=(d=new Date())=>d.toISOString().slice(0,10);
+const today=()=>dateStr();
+const weekStart=()=>{const d=new Date();d.setDate(d.getDate()-d.getDay());return dateStr(d);};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const rarityColor={common:'var(--text-muted)',rare:'var(--secondary)',legendary:'#ffd700'};
+
+// ═══════════════════════════════════════════════════
+// APP
+function TipsModal({tab,onDismiss,onDisableAll}){
+  const tip=TIPS[tab];
+  if(!tip)return null;
+  return(
+    <div className="modal-overlay" onClick={onDismiss}>
+      <div className="modal animate-in" onClick={e=>e.stopPropagation()} style={{maxWidth:420}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:18}}>
+          <span style={{fontSize:'2rem'}}>{tip.emoji}</span>
+          <div>
+            <div style={{fontWeight:800,fontSize:'1.05rem'}}>{tip.title}</div>
+            <div style={{fontSize:'.72rem',color:'var(--text-muted)'}}>First-time tips · shows once</div>
+          </div>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:10,marginBottom:20}}>
+          {tip.tips.map((t,i)=>(
+            <div key={i} style={{display:'flex',gap:12,alignItems:'flex-start',background:'var(--surface2)',borderRadius:10,padding:'10px 12px'}}>
+              <span style={{fontSize:'1.2rem',flexShrink:0,marginTop:1}}>{t.icon}</span>
+              <span style={{fontSize:'.85rem',color:'var(--text)',lineHeight:1.5}}>{t.text}</span>
+            </div>
+          ))}
+        </div>
+        <button className="btn btn-primary" style={{width:'100%',justifyContent:'center',fontSize:'.9rem'}} onClick={onDismiss}>
+          Got it! 👍
+        </button>
+        <button onClick={onDisableAll} style={{width:'100%',marginTop:8,background:'none',border:'none',color:'var(--text-muted)',fontSize:'.75rem',cursor:'pointer',padding:4}}>
+          Don't show tips anymore
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════
+function App(){
+  const [state,setState]=useState(null);
+  const [tab,setTab]=useState('dashboard');
+  const [toasts,setToasts]=useState([]);
+  const [modal,setModal]=useState(null);
+  const [floatTexts,setFloatTexts]=useState([]);
+  const [achBanners,setAchBanners]=useState([]);
+  const [saving,setSaving]=useState(false);
+  const [showTip,setShowTip]=useState(null);
+  const saveTimer=useRef(null);
+  const syncTimer=useRef(null);
+  const initialized=useRef(false);
+  const achQueueRef=useRef([]);
+  const achActiveRef=useRef(false);
+
+  useEffect(()=>{
+    const raw=localStorage.getItem('BudgetQuest_state');
+    if(raw)setState(JSON.parse(raw));
+    else IDB.get('state').then(d=>setState(d||demoState())).catch(()=>setState(demoState()));
+  },[]);
+
+  useEffect(()=>{
+    if(!state||initialized.current)return;
+    initialized.current=true;
+    const td=today();
+    if(state.player.lastLogin!==td){
+      const yesterday=dateStr(new Date(Date.now()-86400000));
+      const cons=state.player.lastLogin===yesterday;
+      const ns=cons?state.player.streak+1:1;
+      const bonus=Math.min(ns*5,100);
+      update(s=>{
+        s.player.lastLogin=td;s.player.streak=ns;
+        s.player.longestStreak=Math.max(ns,s.player.longestStreak);
+        s.player.coins+=bonus;
+        if(!s.stats.loginDays.includes(td))s.stats.loginDays=[...s.stats.loginDays,td].slice(-365);
+        if(ns>=7)checkAchievement(s,'streak_7');
+        if(ns>=30)checkAchievement(s,'streak_30');
+        if(ns>=100)checkAchievement(s,'streak_100');
+        const ydExpenses=(s.budget.expenses||[]).filter(e=>e.date===yesterday);
+        if(s.stats.loginDays.length>1&&ydExpenses.length===0)checkAchievement(s,'no_spend');
+      });
+      if(state.settings?.sounds!==false){SFX.login();setTimeout(()=>SFX.streak(ns),350);}
+      Particles.login();
+      setTimeout(()=>toast(`🔥 Day ${ns} streak! +${bonus} coins`,cons?'accent':'primary'),500);
+      addFloat(`🔥 Day ${ns}!`,'#f97316');
+      addFloat(`+${bonus} 🪙`,'var(--accent)',160);
+      refreshQuests();
+    }
+  },[state]);
+
+  useEffect(()=>{
+    syncTimer.current=setInterval(()=>{const raw=localStorage.getItem('BudgetQuest_state');if(raw)IDB.set('state',JSON.parse(raw));},300000);
+    return()=>clearInterval(syncTimer.current);
+  },[]);
+
+  useEffect(()=>{
+    const h=()=>{const raw=localStorage.getItem('BudgetQuest_state');if(raw)IDB.set('state',JSON.parse(raw));};
+    window.addEventListener('beforeunload',h);return()=>window.removeEventListener('beforeunload',h);
+  },[]);
+
+  const save=useCallback((s)=>{
+    localStorage.setItem('BudgetQuest_state',JSON.stringify(s));
+    setSaving(true);clearTimeout(saveTimer.current);
+    saveTimer.current=setTimeout(()=>setSaving(false),800);
+  },[]);
+
+  const update=useCallback((fn)=>{
+    setState(prev=>{
+      const next=JSON.parse(JSON.stringify(prev));
+      fn(next);next.meta.lastSave=new Date().toISOString();
+      save(next);return next;
+    });
+  },[save]);
+
+  const toast=(msg,type='primary',dur=3000)=>{
+    const id=uid();
+    setToasts(t=>[...t,{id,msg,type}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),dur);
+  };
+
+  const addFloat=useCallback((text,color='var(--primary)',offsetX=80)=>{
+    const id=uid();
+    const right=offsetX+Math.random()*80;
+    const top=55+Math.random()*25;
+    setFloatTexts(t=>[...t,{id,text,color,right,top}]);
+    setTimeout(()=>setFloatTexts(t=>t.filter(x=>x.id!==id)),1400);
+  },[]);
+
+  const showAchBanner=useCallback((ach)=>{
+    achQueueRef.current.push(ach);
+    if(achActiveRef.current)return;
+    achActiveRef.current=true;
+    const process=()=>{
+      if(!achQueueRef.current.length){achActiveRef.current=false;return;}
+      const a=achQueueRef.current.shift();
+      const id=uid();
+      try{
+        if(localStorage.getItem('BudgetQuest_state')){
+          const st=JSON.parse(localStorage.getItem('BudgetQuest_state'));
+          if(st?.settings?.sounds!==false)SFX[a.rarity==='legendary'?'legendary':'achievement']?.();
+        }
+        Particles.achievement(a.rarity);
+        addFloat(`🏆 ${a.name}`,'var(--accent)',100);
+        if(a.coins>0)addFloat(`+${a.coins} 🪙`,'var(--accent)',220);
+      }catch(e){}
+      setAchBanners(b=>{
+        const used=new Set(b.map(x=>x.slot));
+        let slot=0;while(used.has(slot))slot++;
+        return[...b,{id,slot,...a}];
+      });
+      setTimeout(()=>setAchBanners(b=>b.filter(x=>x.id!==id)),3850);
+      setTimeout(process,600);
+    };
+    setTimeout(process,400);
+  },[addFloat]);
+
+  const playSound=useCallback((name)=>{
+    if(state?.settings?.sounds!==false)SFX[name]?.();
+  },[state?.settings?.sounds]);
+
+  const checkAchievement=useCallback((s,id)=>{
+    if(s.achievements.includes(id))return;
+    const ach=ACHIEVEMENTS.find(a=>a.id===id);if(!ach)return;
+    s.achievements.push(id);s.player.xp+=ach.xp;s.player.coins+=ach.coins;s.player.level=getLevelFromXP(s.player.xp);
+    setTimeout(()=>showAchBanner(ach),0);
+  },[showAchBanner]);
+
+  const grantXP=useCallback((xp,coins,label='')=>{
+    let leveledUp=false,newLevel=0;
+    update(s=>{
+      s.player.xp+=xp;s.player.coins+=coins;
+      const nl=getLevelFromXP(s.player.xp);
+      if(nl>s.player.level){leveledUp=true;newLevel=nl;
+        if(nl>=10)checkAchievement(s,'level_10');
+        if(nl>=25)checkAchievement(s,'level_25');
+        if(nl>=50)checkAchievement(s,'level_50');
+      }
+      s.player.level=nl;
+    });
+    if(xp>0){playSound('xp');Particles.xp();addFloat(`+${xp} XP`,'var(--primary)');}
+    if(coins>0){setTimeout(()=>{playSound('coin');addFloat(`+${coins} 🪙`,'var(--accent)',180);},120);}
+    if(leveledUp){
+      setTimeout(()=>{
+        playSound('levelUp');Particles.levelUp();
+        toast(`🎉 LEVEL UP! You are now level ${newLevel}!`,'accent',5000);
+        addFloat(`⬆ Level ${newLevel}!`,'#ffd700',130);
+      },350);
+    }
+  },[playSound,addFloat,checkAchievement,update]);
+
+  const refreshQuests=()=>{
+    update(s=>{
+      const td=today(),ws=weekStart();
+      if(s.quests.lastReset.daily!==td){
+        s.quests.daily=[...QUESTS_POOL.daily].sort(()=>Math.random()-.5).slice(0,3).map(q=>({...q,progress:0,done:false,resetOn:td}));
+        s.quests.lastReset.daily=td;
+      }
+      if(s.quests.lastReset.weekly!==ws){
+        s.quests.weekly=[...QUESTS_POOL.weekly].sort(()=>Math.random()-.5).slice(0,3).map(q=>({...q,progress:0,done:false,resetOn:ws}));
+        s.quests.lastReset.weekly=ws;
+      }
+    });
+  };
+
+  const completeQuest=(type,questId)=>{
+    let reward={xp:0,coins:0,name:''};
+    update(s=>{
+      const q=(s.quests[type]||[]).find(x=>x.id===questId);
+      if(!q||q.done)return;
+      q.progress=q.target;q.done=true;
+      s.quests.completedTotal=(s.quests.completedTotal||0)+1;
+      s.player.xp+=q.xp;s.player.coins+=q.coins;
+      reward={xp:q.xp,coins:q.coins,name:q.name};
+      const total=s.quests.completedTotal;
+      if(total>=10)checkAchievement(s,'quests_10');
+      if(total>=50)checkAchievement(s,'quests_50');
+    });
+    if(reward.name){
+      playSound('quest');Particles.quest();
+      toast(`⚔️ Quest: ${reward.name}! +${reward.xp} XP`,'accent',4000);
+      addFloat(`+${reward.xp} XP`,'var(--secondary)');
+      setTimeout(()=>addFloat(`+${reward.coins} 🪙`,'var(--accent)',190),180);
+    }
+  };
+
+  const advanceQuest=(type,questType,amount=1)=>{
+    update(s=>{
+      (s.quests[type]||[]).forEach(q=>{
+        if(q.done||q.type!==questType)return;
+        q.progress=Math.min(q.target,(q.progress||0)+amount);
+        if(q.progress>=q.target){
+          q.done=true;s.quests.completedTotal=(s.quests.completedTotal||0)+1;
+          s.player.xp+=q.xp;s.player.coins+=q.coins;
+          const total=s.quests.completedTotal;
+          if(total>=10)checkAchievement(s,'quests_10');
+          if(total>=50)checkAchievement(s,'quests_50');
+          setTimeout(()=>{playSound('quest');Particles.quest();toast(`⚔️ Quest Done: ${q.name}!`,'accent',4000);},300);
+        }
+      });
+    });
+  };
+
+  useEffect(()=>{
+    if(!state)return;
+    if(state.settings.tipsEnabled!==false&&!(state.settings.tipsSeen||[]).includes(tab)){
+      const t=setTimeout(()=>setShowTip(tab),350);
+      return()=>clearTimeout(t);
+    }
+  },[tab,state?.settings?.tipsEnabled]);
+
+  const dismissTip=()=>{
+    update(s=>{
+      if(!s.settings.tipsSeen)s.settings.tipsSeen=[];
+      if(!s.settings.tipsSeen.includes(showTip))s.settings.tipsSeen.push(showTip);
+    });
+    setShowTip(null);
+  };
+
+  const disableAllTips=()=>{
+    update(s=>{s.settings.tipsEnabled=false;});
+    setShowTip(null);
+  };
+
+  if(!state)return<div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'var(--primary)',fontSize:'2rem',animation:'spin 1s linear infinite'}}>⟳</div>;
+
+  const themeClass=state.settings.theme==='default'?'':('theme-'+state.settings.theme);
+
+  return(
+    <div className={themeClass} style={{minHeight:'100vh',background:'var(--bg)',color:'var(--text)'}}>
+
+      {/* Floating reward texts */}
+      {floatTexts.map(t=>(
+        <div key={t.id} className="float-text" style={{right:t.right,top:t.top,color:t.color,textShadow:`0 0 8px ${t.color}`}}>{t.text}</div>
+      ))}
+
+      {/* Achievement banners */}
+      {achBanners.map((b)=>(
+        <div key={b.id} className="ach-banner" style={{top:`calc(50% + ${b.slot*84}px)`,borderColor:b.rarity==='legendary'?'#ffd700':b.rarity==='rare'?'var(--secondary)':'var(--primary)'}}>
+          <span style={{fontSize:'1.8rem',lineHeight:1}}>{b.emoji}</span>
+          <div style={{minWidth:0}}>
+            <div style={{fontSize:'.62rem',fontWeight:700,textTransform:'uppercase',letterSpacing:.8,color:rarityColor[b.rarity]}}>{b.rarity}</div>
+            <div style={{fontWeight:800,fontSize:'.88rem',lineHeight:1.2}}>{b.name}</div>
+            <div style={{fontSize:'.7rem',color:'var(--text-muted)',lineHeight:1.3}}>{b.desc}</div>
+          </div>
+          <div style={{marginLeft:'auto',textAlign:'right',fontSize:'.74rem',flexShrink:0,paddingLeft:6}}>
+            <div style={{color:'var(--primary)',fontWeight:700}}>+{b.xp} XP</div>
+            <div style={{color:'var(--accent)',fontWeight:700}}>+{b.coins} 🪙</div>
+          </div>
+        </div>
+      ))}
+
+      {/* Toasts */}
+      <div className="toast-container">
+        {toasts.map(t=>(
+          <div key={t.id} className="toast animate-in" style={t.type==='accent'?{borderColor:'var(--accent)',boxShadow:'0 0 16px rgba(245,158,11,.4)'}:{}}>{t.msg}</div>
+        ))}
+      </div>
+
+      {/* Header */}
+      <header style={{background:'var(--surface)',borderBottom:'1px solid var(--border)',padding:'12px 20px',position:'sticky',top:0,zIndex:100}}>
+        <div style={{maxWidth:1100,margin:'0 auto',display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+          <div style={{flex:1,display:'flex',alignItems:'center',gap:10}}>
+            <span style={{fontSize:'1.5rem'}}>🎮</span>
+            <div>
+              <div style={{fontWeight:800,fontSize:'1rem',color:'var(--primary)',textShadow:'0 0 10px var(--primary)'}}>Budget Quest</div>
+              <div style={{fontSize:'.7rem',color:'var(--text-muted)'}}>Level {state.player.level} · {state.player.name}</div>
+            </div>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}}>
+            {saving&&<span style={{fontSize:'.72rem',color:'var(--text-muted)'}}>Saving…</span>}
+            <div className="streak-badge">🔥 {state.player.streak}</div>
+            <div className="coin-display">🪙 {state.player.coins}</div>
+            <div className={`level-ring${{bg_stars:' aura-stars',bg_fire:' aura-wave',bg_ice:' aura-ice'}[state.equipped?.background]||' animate-pulse-glow'}`}>{state.player.level}</div>
+          </div>
+        </div>
+        <div style={{maxWidth:1100,margin:'8px auto 0'}}>
+          {(()=>{const p=getXPProgress(state.player.xp,state.player.level);return(
+            <div><div className="xp-bar"><div className="xp-fill" style={{width:`${p.pct}%`}}/></div>
+            <div style={{fontSize:'.65rem',color:'var(--text-muted)',marginTop:2}}>{p.current}/{p.needed} XP to level {state.player.level+1}</div></div>
+          );})()}
+        </div>
+      </header>
+
+      {/* Nav */}
+      <nav style={{background:'var(--surface2)',borderBottom:'1px solid var(--border)',padding:'8px 20px',overflowX:'auto'}}>
+        <div style={{maxWidth:1100,margin:'0 auto',display:'flex',gap:6}}>
+          {[{id:'dashboard',label:'Dashboard',emoji:'📊'},{id:'budget',label:'Budget',emoji:'💰'},{id:'quests',label:'Quests',emoji:'⚔️'},{id:'achievements',label:'Achievements',emoji:'🏆'},{id:'shop',label:'Shop',emoji:'🛍️'},{id:'profile',label:'Profile',emoji:'👤'}].map(t=>(
+            <button key={t.id} className={`nav-tab${tab===t.id?' active':''}`} onClick={()=>{setTab(t.id);if(t.id==='dashboard'){update(s=>{if(!s.stats.visitedDashboard){s.stats.visitedDashboard=true;checkAchievement(s,'budget_starter');}});advanceQuest('daily','visit');}}}>
+              <span>{t.emoji}</span><span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {/* Main */}
+      <main style={{maxWidth:1100,margin:'0 auto',padding:'20px 16px'}}>
+        {tab==='dashboard'&&<Dashboard state={state} update={update} grantXP={grantXP} checkAchievement={checkAchievement} advanceQuest={advanceQuest} toast={toast} setModal={setModal} fmt={fmt}/>}
+        {tab==='budget'&&<Budget state={state} update={update} grantXP={grantXP} checkAchievement={checkAchievement} advanceQuest={advanceQuest} toast={toast} setModal={setModal} fmt={fmt} playSound={playSound}/>}
+        {tab==='quests'&&<Quests state={state} completeQuest={completeQuest}/>}
+        {tab==='achievements'&&<Achievements state={state}/>}
+        {tab==='shop'&&<Shop state={state} update={update} grantXP={grantXP} checkAchievement={checkAchievement} toast={toast} fmt={fmt} playSound={playSound} addFloat={addFloat}/>}
+        {tab==='profile'&&<Profile state={state} update={update} checkAchievement={checkAchievement} toast={toast} setModal={setModal} playSound={playSound} addFloat={addFloat}/>}
+      </main>
+
+      {modal&&(
+        <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)setModal(null)}}>
+          <div className="modal animate-in">{modal}<button className="btn btn-secondary" style={{marginTop:16,width:'100%'}} onClick={()=>setModal(null)}>Close</button></div>
+        </div>
+      )}
+
+      <SettingsPanel state={state} update={update} checkAchievement={checkAchievement} toast={toast} playSound={playSound}/>
+
+      {showTip&&<TipsModal tab={showTip} onDismiss={dismissTip} onDisableAll={disableAllTips}/>}
+    </div>
+  );
+}
+
+// ─── Budget Health Score ─────────────────────────────────────
+function healthScore(state){
+  let score=50,reasons=[];
+  const {income,expenses,savings,goals,monthlyBudgets}=state.budget;
+  const inc=income.reduce((a,x)=>a+x.amount,0);
+  const exp=expenses.reduce((a,x)=>a+x.amount,0);
+  const sav=savings.reduce((a,x)=>a+x.amount,0);
+  if(inc>0&&exp<inc){score+=15;reasons.push('Spending less than income ✓');}
+  else if(inc>0&&exp>=inc){score-=15;reasons.push('Spending exceeds income ✗');}
+  const savRate=inc>0?sav/inc:0;
+  if(savRate>=.2){score+=20;reasons.push('Saving 20%+ of income ✓');}
+  else if(savRate>=.1){score+=10;reasons.push('Saving 10-20% of income');}
+  else if(sav>0){score+=5;reasons.push('Some savings recorded');}
+  const catSpend={};expenses.forEach(e=>{catSpend[e.category]=(catSpend[e.category]||0)+e.amount;});
+  const month=today().slice(0,7);
+  const mb=monthlyBudgets[month]||{};
+  const cats=Object.keys(mb);
+  if(cats.length>0){
+    const under=cats.filter(c=>(catSpend[c]||0)<=mb[c]).length;
+    if(under===cats.length){score+=15;reasons.push('All categories under limit ✓');}
+    else{const ov=cats.length-under;score-=ov*5;reasons.push(`${ov} category overspend`);}
+  }
+  if(goals.length>0){score+=5;reasons.push('Has savings goals ✓');}
+  return{score:Math.max(0,Math.min(100,score)),reasons};
+}
+
+// ─── Dashboard ───────────────────────────────────────────────
+function Dashboard({state,update,grantXP,checkAchievement,advanceQuest,toast,setModal,fmt}){
+  const chartRef=useRef(null);const chartInst=useRef(null);
+  const {income,expenses,savings}=state.budget;
+  const totalIncome=income.reduce((a,x)=>a+x.amount,0);
+  const totalExpenses=expenses.reduce((a,x)=>a+x.amount,0);
+  const totalSavings=savings.reduce((a,x)=>a+x.amount,0);
+  const net=totalIncome-totalExpenses;
+  const catTotals=useMemo(()=>{const m={};expenses.forEach(e=>{m[e.category]=(m[e.category]||0)+e.amount;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);},[expenses]);
+  const {score,reasons}=healthScore(state);
+  const scoreColor=score>=70?'var(--success)':score>=40?'var(--warning)':'var(--danger)';
+
+  useEffect(()=>{
+    if(!chartRef.current||catTotals.length===0)return;
+    if(chartInst.current)chartInst.current.destroy();
+    const colors=['#7c3aed','#06b6d4','#f59e0b','#10b981','#ef4444','#a855f7','#ec4899','#14b8a6','#f97316'];
+    chartInst.current=new Chart(chartRef.current,{type:'doughnut',data:{labels:catTotals.map(c=>c[0]),datasets:[{data:catTotals.map(c=>c[1]),backgroundColor:colors,borderWidth:0,hoverOffset:8}]},options:{plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},cutout:'65%',responsive:true,maintainAspectRatio:false}});
+    return()=>chartInst.current?.destroy();
+  },[catTotals]);
+
+  const recentTx=[...income.map(x=>({...x,type:'income'})),...expenses.map(x=>({...x,type:'expense'})),...savings.map(x=>({...x,type:'savings'}))].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+
+  return(
+    <div className="animate-in">
+      {/* Stats row */}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:20}}>
+        {[{label:'Total Income',val:fmt(totalIncome),emoji:'💵',color:'var(--success)'},{label:'Total Expenses',val:fmt(totalExpenses),emoji:'💸',color:'var(--danger)'},{label:'Net Balance',val:fmt(net),emoji:'⚖️',color:net>=0?'var(--success)':'var(--danger)'},{label:'Total Savings',val:fmt(totalSavings),emoji:'🐷',color:'var(--secondary)'}].map(s=>(
+          <div key={s.label} className="stat-box" style={{cursor:'default'}}>
+            <div style={{fontSize:'1.4rem',marginBottom:4}}>{s.emoji}</div>
+            <div style={{fontSize:'1.1rem',fontWeight:800,color:s.color}}>{s.val}</div>
+            <div style={{fontSize:'.72rem',color:'var(--text-muted)'}}>{s.label}</div>
+          </div>
+        ))}
+        {/* Health Score */}
+        <div className="stat-box" style={{cursor:'pointer'}} onClick={()=>setModal(
+          <div>
+            <div style={{fontWeight:800,fontSize:'1rem',marginBottom:12}}>💪 Budget Health Score</div>
+            <div style={{fontSize:'2.5rem',fontWeight:900,color:scoreColor,textAlign:'center',marginBottom:12}}>{score}/100</div>
+            {reasons.map((r,i)=><div key={i} style={{fontSize:'.83rem',color:'var(--text-muted)',padding:'4px 0',borderBottom:'1px solid var(--border)'}}>{r}</div>)}
+          </div>
+        )}>
+          <div style={{fontSize:'1.4rem',marginBottom:4}}>💪</div>
+          <div style={{fontSize:'1.1rem',fontWeight:800,color:scoreColor}}>{score}</div>
+          <div style={{fontSize:'.72rem',color:'var(--text-muted)'}}>Health Score</div>
+          <div className="prog-bar" style={{marginTop:6}}><div className="prog-fill" style={{width:`${score}%`,background:scoreColor}}/></div>
+        </div>
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:20}}>
+        <div className="card">
+          <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>📊 Spending by Category</div>
+          {catTotals.length>0?<div style={{height:200,position:'relative'}}><canvas ref={chartRef}/></div>:<div style={{height:200,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:'.85rem'}}>No expenses yet</div>}
+        </div>
+        <div className="card">
+          <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>🎯 Savings Goals</div>
+          {state.budget.goals.length===0?<div style={{color:'var(--text-muted)',fontSize:'.85rem',textAlign:'center',marginTop:40}}>No goals yet — add one in Budget tab</div>:state.budget.goals.slice(0,4).map(g=>{
+            const pct=Math.min(100,(totalSavings/g.target)*100);
+            return(<div key={g.id} style={{marginBottom:12}}>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:'.8rem',marginBottom:4}}><span>{g.emoji} {g.name}</span><span style={{color:'var(--text-muted)'}}>{fmt(Math.min(totalSavings,g.target))}/{fmt(g.target)}</span></div>
+              <div className="prog-bar"><div className="prog-fill" style={{width:`${pct}%`,background:pct>=100?'var(--success)':'var(--primary)'}}/></div>
+              {pct>=100&&<div style={{fontSize:'.7rem',color:'var(--success)',marginTop:2}}>✓ Goal reached!</div>}
+            </div>);
+          })}
+        </div>
+      </div>
+
+      <div className="card">
+        <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>⚡ Recent Transactions</div>
+        {recentTx.length===0?<div style={{color:'var(--text-muted)',fontSize:'.85rem',textAlign:'center',padding:'20px 0'}}>No transactions yet</div>:(
+          <table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th style={{textAlign:'right'}}>Amount</th></tr></thead>
+          <tbody>{recentTx.map(tx=>(
+            <tr key={tx.id}>
+              <td style={{color:'var(--text-muted)',fontSize:'.78rem'}}>{tx.date}</td>
+              <td>{tx.note||tx.source||'—'}</td>
+              <td><span className="badge badge-common">{CAT_EMOJI[tx.category]||''} {tx.category||tx.type}</span></td>
+              <td style={{textAlign:'right',fontWeight:700,color:tx.type==='income'?'var(--success)':tx.type==='savings'?'var(--secondary)':'var(--danger)'}}>{tx.type==='income'?'+':'-'}{fmt(tx.amount)}</td>
+            </tr>
+          ))}</tbody></table>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Budget Tab ───────────────────────────────────────────────
+function Budget({state,update,grantXP,checkAchievement,advanceQuest,toast,setModal,fmt,playSound}){
+  const [view,setView]=useState('expenses');
+  const [form,setForm]=useState({amount:'',note:'',category:'Food',source:'',date:today()});
+  const [goalForm,setGoalForm]=useState({name:'',target:'',emoji:'🎯'});
+  const [lastAdded,setLastAdded]=useState(null);
+  const undoTimer=useRef(null);
+
+  const handleAdd=()=>{
+    const amt=parseFloat(form.amount);
+    if(!amt||amt<=0){playSound('error');toast('Enter a valid amount','danger');return;}
+    let newId=uid();
+    update(s=>{
+      const entry={id:newId,amount:amt,date:form.date,note:form.note,category:form.category,source:form.source};
+      if(view==='expenses'){
+        s.budget.expenses.push(entry);
+        s.stats.totalTransactions=(s.stats.totalTransactions||0)+1;
+        if(!s.stats.categoriesUsed.includes(form.category))s.stats.categoriesUsed.push(form.category);
+        checkAchievement(s,'first_entry');
+        if(s.stats.categoriesUsed.length>=5)checkAchievement(s,'categories_5');
+        if(s.stats.totalTransactions>=100)checkAchievement(s,'transactions_100');
+        const month=today().slice(0,7);
+        const mb=(s.budget.monthlyBudgets||{})[month]||{};
+        const catSpend={};
+        (s.budget.expenses||[]).filter(e=>(e.date||'').startsWith(month)).forEach(e=>{catSpend[e.category]=(catSpend[e.category]||0)+e.amount;});
+        const underCount=Object.keys(mb).filter(cat=>mb[cat]>0&&(catSpend[cat]||0)<mb[cat]).length;
+        if(underCount>=3)checkAchievement(s,'under_budget');
+      } else if(view==='income'){
+        s.budget.income.push(entry);
+        checkAchievement(s,'income_set');
+        if(s.budget.income.length>=5)checkAchievement(s,'income_5');
+      } else if(view==='savings'){
+        s.budget.savings.push(entry);
+        const total=s.budget.savings.reduce((a,x)=>a+x.amount,0);
+        if(total>=100)checkAchievement(s,'saver_100');
+        if(total>=1000)checkAchievement(s,'saver_1000');
+        if(total>=10000)checkAchievement(s,'saver_10000');
+        const metGoals=(s.budget.goals||[]).filter(g=>total>=g.target);
+        if(metGoals.length>=1)checkAchievement(s,'goal_met');
+        if(metGoals.length>=5)checkAchievement(s,'goals_5');
+        s.stats.goalsHit=metGoals.length;
+      }
+      const inc=(s.budget.income||[]).reduce((a,x)=>a+x.amount,0);
+      const exp=(s.budget.expenses||[]).reduce((a,x)=>a+x.amount,0);
+      if(inc>0&&inc>exp)checkAchievement(s,'net_positive');
+    });
+    const xpMap={expenses:20,income:25,savings:35};
+    const coinMap={expenses:3,income:5,savings:8};
+    grantXP(xpMap[view],coinMap[view],view);
+    advanceQuest('daily','expense_count');advanceQuest('daily','income_count');advanceQuest('daily','tx_count');
+    advanceQuest('weekly','tx_count_week');
+    if(view==='savings'){advanceQuest('daily','savings_count');advanceQuest('weekly','savings_week');}
+    // Undo setup
+    setLastAdded({id:newId,type:view,expires:Date.now()+30000});
+    clearTimeout(undoTimer.current);
+    undoTimer.current=setTimeout(()=>setLastAdded(null),30000);
+    setForm(f=>({...f,amount:'',note:'',source:''}));
+    toast(`✅ ${view==='expenses'?'Expense':view==='income'?'Income':'Saving'} logged!`);
+  };
+
+  const handleUndo=()=>{
+    if(!lastAdded)return;
+    update(s=>{s.budget[lastAdded.type]=s.budget[lastAdded.type].filter(x=>x.id!==lastAdded.id);});
+    setLastAdded(null);clearTimeout(undoTimer.current);
+    toast('↩ Undone');
+  };
+
+  const addGoal=()=>{
+    const t=parseFloat(goalForm.target);
+    if(!goalForm.name||!t){toast('Fill in goal name and target');return;}
+    update(s=>{s.budget.goals.push({id:uid(),name:goalForm.name,target:t,emoji:goalForm.emoji,created:today()});});
+    setGoalForm({name:'',target:'',emoji:'🎯'});
+    grantXP(50,10,'New goal');toast('🎯 Goal added!');
+  };
+
+  const deleteEntry=(type,id)=>{update(s=>{s.budget[type]=s.budget[type].filter(x=>x.id!==id);});toast('Deleted');};
+  const entries=state.budget[view==='goals'||view==='monthly'?'expenses':view]||[];
+
+  return(
+    <div className="animate-in">
+      <div style={{display:'flex',gap:8,marginBottom:16,flexWrap:'wrap',alignItems:'center'}}>
+        {[{id:'expenses',label:'Expenses',emoji:'💸'},{id:'income',label:'Income',emoji:'💵'},{id:'savings',label:'Savings',emoji:'🐷'},{id:'goals',label:'Goals',emoji:'🎯'},{id:'monthly',label:'Monthly',emoji:'📅'}].map(t=>(
+          <button key={t.id} onClick={()=>setView(t.id)} className={`btn${view===t.id?' btn-primary':' btn-secondary'}`}>{t.emoji} {t.label}</button>
+        ))}
+        {lastAdded&&(
+          <button className="btn btn-danger btn-sm" onClick={handleUndo} style={{marginLeft:'auto',animation:'slideUp .3s ease'}}>↩ Undo last</button>
+        )}
+      </div>
+
+      {view!=='goals'&&view!=='monthly'&&(
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+          <div className="card">
+            <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>Add {view==='expenses'?'Expense':view==='income'?'Income':'Saving'}</div>
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              <input className="inp" type="number" placeholder="Amount ($)" value={form.amount} onChange={e=>setForm(f=>({...f,amount:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleAdd()} autoFocus/>
+              {view==='income'&&<input className="inp" placeholder="Source (e.g. Salary)" value={form.source} onChange={e=>setForm(f=>({...f,source:e.target.value}))}/>}
+              <input className="inp" placeholder="Note (optional)" value={form.note} onChange={e=>setForm(f=>({...f,note:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleAdd()}/>
+              {view==='expenses'&&(
+                <select className="inp" value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value}))}>
+                  {CATEGORIES.map(c=><option key={c}>{c}</option>)}
+                </select>
+              )}
+              <input className="inp" type="date" value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))}/>
+              <button className="btn btn-primary" onClick={handleAdd}>Add {view==='expenses'?'Expense':view==='income'?'Income':'Saving'}</button>
+            </div>
+          </div>
+          <div className="card" style={{maxHeight:420,overflowY:'auto'}}>
+            <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>Recent Entries</div>
+            {entries.length===0?<div style={{color:'var(--text-muted)',fontSize:'.85rem',textAlign:'center',marginTop:30}}>None yet</div>:entries.slice().reverse().map(e=>(
+              <div key={e.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+                <div>
+                  <div style={{fontWeight:600,fontSize:'.85rem'}}>{CAT_EMOJI[e.category]||''} {e.note||e.source||'—'}</div>
+                  <div style={{fontSize:'.7rem',color:'var(--text-muted)'}}>{e.date}{e.category?` · ${e.category}`:''}</div>
+                </div>
+                <div style={{display:'flex',alignItems:'center',gap:8}}>
+                  <span style={{fontWeight:700,color:view==='income'?'var(--success)':view==='savings'?'var(--secondary)':'var(--danger)'}}>{fmt(e.amount)}</span>
+                  <button onClick={()=>deleteEntry(view,e.id)} style={{background:'none',border:'none',color:'var(--text-muted)',cursor:'pointer',fontSize:'.85rem'}}>✕</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {view==='goals'&&(
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+          <div className="card">
+            <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>Add Savings Goal</div>
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              <div style={{display:'flex',gap:8}}>
+                <input className="inp" style={{width:60}} placeholder="🎯" value={goalForm.emoji} onChange={e=>setGoalForm(f=>({...f,emoji:e.target.value}))}/>
+                <input className="inp" placeholder="Goal name" value={goalForm.name} onChange={e=>setGoalForm(f=>({...f,name:e.target.value}))} style={{flex:1}}/>
+              </div>
+              <input className="inp" type="number" placeholder="Target amount ($)" value={goalForm.target} onChange={e=>setGoalForm(f=>({...f,target:e.target.value}))}/>
+              <button className="btn btn-primary" onClick={addGoal}>Add Goal</button>
+            </div>
+          </div>
+          <div className="card" style={{maxHeight:400,overflowY:'auto'}}>
+            <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>Your Goals</div>
+            {state.budget.goals.length===0?<div style={{color:'var(--text-muted)',textAlign:'center',marginTop:30,fontSize:'.85rem'}}>No goals yet</div>:state.budget.goals.map(g=>{
+              const totalSav=state.budget.savings.reduce((a,x)=>a+x.amount,0);
+              const pct=Math.min(100,(totalSav/g.target)*100);
+              return(<div key={g.id} style={{marginBottom:14}}>
+                <div style={{display:'flex',justifyContent:'space-between',marginBottom:4,fontSize:'.85rem'}}>
+                  <span style={{fontWeight:600}}>{g.emoji} {g.name}</span>
+                  <button onClick={()=>{update(s=>{s.budget.goals=s.budget.goals.filter(x=>x.id!==g.id);});}} style={{background:'none',border:'none',color:'var(--text-muted)',cursor:'pointer'}}>✕</button>
+                </div>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:'.72rem',color:'var(--text-muted)',marginBottom:4}}><span>{fmt(Math.min(totalSav,g.target))} of {fmt(g.target)}</span><span>{pct.toFixed(0)}%</span></div>
+                <div className="prog-bar"><div className="prog-fill" style={{width:`${pct}%`,background:pct>=100?'var(--success)':'var(--primary)'}}/></div>
+              </div>);
+            })}
+          </div>
+        </div>
+      )}
+
+      {view==='monthly'&&<MonthlyBudget state={state} update={update} grantXP={grantXP} toast={toast} fmt={fmt} checkAchievement={checkAchievement}/>}
+    </div>
+  );
+}
+
+function MonthlyBudget({state,update,grantXP,toast,fmt,checkAchievement}){
+  const [month,setMonth]=useState(today().slice(0,7));
+  const [editCat,setEditCat]=useState('');const [editAmt,setEditAmt]=useState('');
+  const budgets=state.budget.monthlyBudgets[month]||{};
+  const expenses=state.budget.expenses.filter(e=>e.date.startsWith(month));
+  const catSpend={};expenses.forEach(e=>{catSpend[e.category]=(catSpend[e.category]||0)+e.amount;});
+  const saveBudget=()=>{
+    const amt=parseFloat(editAmt);if(!editCat||!amt)return;
+    update(s=>{if(!s.budget.monthlyBudgets[month])s.budget.monthlyBudgets[month]={};s.budget.monthlyBudgets[month][editCat]=amt;});
+    setEditCat('');setEditAmt('');grantXP(30,5,'Monthly budget');toast('Budget limit set!');
+  };
+  return(
+    <div className="card">
+      <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:16,flexWrap:'wrap'}}>
+        <div style={{fontWeight:700,fontSize:'.9rem'}}>📅 Monthly Limits</div>
+        <input type="month" className="inp" style={{width:'auto'}} value={month} onChange={e=>setMonth(e.target.value)}/>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr auto',gap:'8px 12px',alignItems:'center',marginBottom:16}}>
+        <select className="inp" value={editCat} onChange={e=>setEditCat(e.target.value)}><option value=''>Category…</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select>
+        <input className="inp" type="number" placeholder="Budget limit ($)" value={editAmt} onChange={e=>setEditAmt(e.target.value)} onKeyDown={e=>e.key==='Enter'&&saveBudget()}/>
+        <button className="btn btn-primary btn-sm" onClick={saveBudget}>Set</button>
+      </div>
+      {CATEGORIES.filter(c=>budgets[c]||(catSpend[c]||0)>0).map(cat=>{
+        const limit=budgets[cat]||0;const spent=catSpend[cat]||0;
+        const pct=limit?Math.min(100,(spent/limit)*100):100;const over=limit&&spent>limit;
+        return(<div key={cat} style={{marginBottom:12}}>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:'.82rem',marginBottom:3}}>
+            <span style={{fontWeight:600}}>{CAT_EMOJI[cat]||''} {cat}</span>
+            <span style={{color:over?'var(--danger)':'var(--text-muted)'}}>{fmt(spent)}{limit?` / ${fmt(limit)}`:''}{over?' ⚠️':''}</span>
+          </div>
+          {limit>0&&<div className="prog-bar"><div className="prog-fill" style={{width:`${pct}%`,background:over?'var(--danger)':pct>80?'var(--warning)':'var(--success)'}}/></div>}
+        </div>);
+      })}
+    </div>
+  );
+}
+
+// ─── Quests Tab ───────────────────────────────────────────────
+function Quests({state,completeQuest}){
+  const renderQuest=(q,type)=>(
+    <div key={q.id} className="quest-card animate-in" style={{marginBottom:10,opacity:q.done?.55:1}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}>
+        <div style={{display:'flex',gap:10,alignItems:'center'}}>
+          <span style={{fontSize:'1.5rem'}}>{q.emoji}</span>
+          <div><div style={{fontWeight:700,fontSize:'.88rem'}}>{q.name}</div><div style={{fontSize:'.75rem',color:'var(--text-muted)'}}>{q.desc}</div></div>
+        </div>
+        <div style={{display:'flex',gap:6,flexShrink:0}}><span className="badge badge-xp">+{q.xp} XP</span><span className="badge badge-coin">+{q.coins} 🪙</span></div>
+      </div>
+      <div style={{display:'flex',gap:12,alignItems:'center'}}>
+        <div className="prog-bar" style={{flex:1}}><div className="prog-fill" style={{width:`${Math.min(100,((q.progress||0)/q.target)*100)}%`,background:'var(--secondary)'}}/></div>
+        <span style={{fontSize:'.75rem',color:'var(--text-muted)',minWidth:40,textAlign:'right'}}>{q.progress||0}/{q.target}</span>
+        {!q.done?<button className="btn btn-primary btn-sm" onClick={()=>completeQuest(type,q.id)} disabled={(q.progress||0)<q.target} style={{opacity:(q.progress||0)>=q.target?1:.45}}>Claim</button>:<span style={{color:'var(--success)',fontWeight:700,fontSize:'.8rem'}}>✓ Done</span>}
+      </div>
+    </div>
+  );
+  return(
+    <div className="animate-in">
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+        <div>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}><div style={{fontWeight:700,fontSize:'.95rem'}}>⚡ Daily Quests</div><span className="badge badge-rare">{state.quests.daily.filter(q=>q.done).length}/{state.quests.daily.length}</span></div>
+          {state.quests.daily.length===0?<div className="card" style={{textAlign:'center',color:'var(--text-muted)',padding:'30px 16px'}}>Visit tomorrow for quests!</div>:state.quests.daily.map(q=>renderQuest(q,'daily'))}
+        </div>
+        <div>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}><div style={{fontWeight:700,fontSize:'.95rem'}}>🗓 Weekly Quests</div><span className="badge badge-rare">{state.quests.weekly.filter(q=>q.done).length}/{state.quests.weekly.length}</span></div>
+          {state.quests.weekly.length===0?<div className="card" style={{textAlign:'center',color:'var(--text-muted)',padding:'30px 16px'}}>No weekly quests</div>:state.quests.weekly.map(q=>renderQuest(q,'weekly'))}
+        </div>
+      </div>
+      <div className="card" style={{marginTop:16,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <div><div style={{fontWeight:700,fontSize:'.9rem'}}>📈 Quest Stats</div><div style={{fontSize:'.78rem',color:'var(--text-muted)'}}>Complete quests to unlock achievements!</div></div>
+        <div style={{textAlign:'center'}}><div style={{fontSize:'1.8rem',fontWeight:900,color:'var(--primary)'}}>{state.quests.completedTotal||0}</div><div style={{fontSize:'.72rem',color:'var(--text-muted)'}}>Total Completed</div></div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Achievements Tab ─────────────────────────────────────────
+function Achievements({state}){
+  const unlocked=state.achievements||[];
+  const byRarity={legendary:[],rare:[],common:[]};
+  ACHIEVEMENTS.forEach(a=>byRarity[a.rarity].push(a));
+  return(
+    <div className="animate-in">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+        <div style={{fontWeight:700}}>🏆 Achievements</div>
+        <span className="badge badge-xp">{unlocked.length}/{ACHIEVEMENTS.length} Unlocked</span>
+      </div>
+      {['legendary','rare','common'].map(rarity=>(
+        <div key={rarity} style={{marginBottom:20}}>
+          <div style={{fontWeight:700,fontSize:'.78rem',textTransform:'uppercase',letterSpacing:1,color:rarityColor[rarity],marginBottom:10}}>{rarity==='legendary'?'👑':rarity==='rare'?'💎':'⚪'} {rarity}</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:8}}>
+            {byRarity[rarity].map(a=>{
+              const done=unlocked.includes(a.id);
+              return(<div key={a.id} className={`ach-card${done?' unlocked':' locked'}`}>
+                <span style={{fontSize:'1.8rem',flexShrink:0}}>{a.emoji}</span>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:700,fontSize:'.85rem'}}>{a.name}</div>
+                  <div style={{fontSize:'.72rem',color:'var(--text-muted)'}}>{a.desc}</div>
+                  <div style={{display:'flex',gap:6,marginTop:4}}><span className="badge badge-xp">+{a.xp} XP</span><span className="badge badge-coin">+{a.coins} 🪙</span></div>
+                </div>
+                {done&&<span style={{color:'var(--success)',fontSize:'1.2rem',flexShrink:0}}>✓</span>}
+              </div>);
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── Shop Tab ─────────────────────────────────────────────────
+function Shop({state,update,grantXP,checkAchievement,toast,fmt,playSound,addFloat}){
+  const buy=(item)=>{
+    if(state.inventory.includes(item.id)){toast('Already owned!');return;}
+    if(state.player.coins<item.cost){playSound('error');toast(`Need ${item.cost-state.player.coins} more coins`,'danger');return;}
+    update(s=>{
+      s.player.coins-=item.cost;s.inventory.push(item.id);
+      checkAchievement(s,'shop_first');
+      const legendaryOwned=SHOP_ITEMS.filter(i=>i.rarity==='legendary'&&s.inventory.includes(i.id)).length;
+      if(legendaryOwned>=1)checkAchievement(s,'legendary_1');
+      if(legendaryOwned>=2)checkAchievement(s,'legendary_2');
+      const rareOwned=SHOP_ITEMS.filter(i=>i.rarity==='rare'&&s.inventory.includes(i.id)).length;
+      if(rareOwned>=1)checkAchievement(s,'rare_first');
+      if(rareOwned>=3)checkAchievement(s,'rare_3');
+      const commonOwned=SHOP_ITEMS.filter(i=>i.rarity==='common'&&s.inventory.includes(i.id)).length;
+      if(commonOwned>=3)checkAchievement(s,'common_3');
+    });
+    playSound('purchase');Particles.purchase();
+    addFloat(`🛍️ ${item.name}!`,'var(--success)');
+    setTimeout(()=>addFloat(`-${item.cost} 🪙`,'var(--danger)',200),150);
+    toast(`🛍️ Bought ${item.name}! Equip it in Profile.`,'accent');
+  };
+  const equip=(item)=>{
+    update(s=>{s.equipped[item.type]=s.equipped[item.type]===item.id?'':item.id;});
+  };
+  const typeLabels={hat:'🎩 Hats',pet:'🐾 Pets',background:'✨ Auras',title:'📛 Titles',accessory:'⚔️ Accessories'};
+  return(
+    <div className="animate-in">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+        <div style={{fontWeight:700,fontSize:'.95rem'}}>🛍️ Reward Shop</div>
+        <div className="coin-display">🪙 {state.player.coins} coins</div>
+      </div>
+      <div className="card" style={{background:'rgba(245,158,11,.05)',borderColor:'rgba(245,158,11,.3)',marginBottom:16,fontSize:'.8rem',color:'var(--text-muted)'}}>
+        💡 Earn coins via quests, achievements, and daily logins. Cosmetic only — no pay-to-win!
+      </div>
+      {Object.entries(typeLabels).map(([type,label])=>(
+        <div key={type} style={{marginBottom:24}}>
+          <div style={{fontWeight:700,fontSize:'.88rem',marginBottom:10}}>{label}</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:10}}>
+            {SHOP_ITEMS.filter(i=>i.type===type).map(item=>{
+              const owned=state.inventory.includes(item.id);
+              const equipped=state.equipped?.[item.type]===item.id;
+              return(<div key={item.id} className={`shop-item${owned?' owned':''}${equipped?' equipped':''}`} onClick={()=>owned?equip(item):buy(item)}>
+                <div style={{fontSize:'2rem',marginBottom:6}}>{item.emoji}</div>
+                <div style={{fontWeight:700,fontSize:'.82rem',marginBottom:4}}>{item.name}</div>
+                <div style={{fontSize:'.7rem',color:rarityColor[item.rarity],marginBottom:8}}>{item.rarity}</div>
+                {equipped?<span style={{color:'var(--primary)',fontWeight:700,fontSize:'.78rem'}}>Equipped ✓</span>:owned?<button className="btn btn-secondary btn-sm">Equip</button>:<span className="coin-display" style={{fontSize:'.78rem',padding:'2px 8px'}}>🪙 {item.cost}</span>}
+              </div>);
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── Profile Tab ──────────────────────────────────────────────
+function Profile({state,update,checkAchievement,toast,setModal,playSound,addFloat}){
+  const [editName,setEditName]=useState(false);const [nameVal,setNameVal]=useState(state.player.name);
+  const prog=getXPProgress(state.player.xp,state.player.level);
+  const titleDisplay=state.equipped?.title?SHOP_ITEMS.find(i=>i.id===state.equipped.title)?.name:AVATAR_TITLES[Math.min(state.player.level-1,AVATAR_TITLES.length-1)];
+
+  const exportData=()=>{
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');
+    a.href=url;a.download=`budget-quest-backup-${today()}.json`;a.click();URL.revokeObjectURL(url);
+    update(s=>{checkAchievement(s,'export_data');});
+    playSound('quest');addFloat('💾 Exported!','var(--success)');toast('💾 Data exported!');
+  };
+
+  const importData=(e)=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const imp=JSON.parse(ev.target.result);
+        if(!imp.player)throw new Error('Invalid');
+        setModal(<div>
+          <div style={{fontWeight:700,fontSize:'1rem',marginBottom:8}}>📦 Import Data</div>
+          <div style={{fontSize:'.85rem',color:'var(--text-muted)',marginBottom:16}}>Found save: <strong>{imp.player.name}</strong>, Level {imp.player.level}, {imp.stats?.totalTransactions||0} transactions.<br/>This will <strong>replace</strong> your current data.</div>
+          <button className="btn btn-primary" style={{width:'100%'}} onClick={()=>{localStorage.setItem('BudgetQuest_state',JSON.stringify(imp));window.location.reload();}}>Replace & Load</button>
+        </div>);
+      }catch{toast('Invalid backup file','danger');}
+    };
+    reader.readAsText(file);e.target.value='';
+  };
+
+  return(
+    <div className="animate-in">
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+        <div className="card" style={{gridColumn:'1/-1'}}>
+          <div style={{display:'flex',gap:16,alignItems:'center',flexWrap:'wrap'}}>
+            {state.equipped?.accessory&&(
+              <div style={{display:'flex',alignItems:'center',justifyContent:'center',width:40,height:40,background:'var(--surface2)',border:'1px solid var(--border)',borderRadius:10,fontSize:'1.6rem',flexShrink:0}}>{SHOP_ITEMS.find(i=>i.id===state.equipped.accessory)?.emoji}</div>
+            )}
+            <div style={{position:'relative',cursor:'pointer'}} onClick={()=>setModal(
+              <div>
+                <div style={{fontWeight:700,marginBottom:12}}>Choose Avatar</div>
+                <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:8}}>
+                  {AVATARS.map(a=>(<button key={a} onClick={()=>{update(s=>{s.player.avatar=a;});setModal(null);}} style={{fontSize:'2rem',background:state.player.avatar===a?'rgba(124,58,237,.3)':'var(--surface2)',border:`2px solid ${state.player.avatar===a?'var(--primary)':'var(--border)'}`,borderRadius:8,padding:8,cursor:'pointer'}}>{a}</button>))}
+                </div>
+              </div>
+            )}>
+              <div className={`avatar-display animate-float${{bg_stars:' aura-stars',bg_fire:' aura-wave',bg_ice:' aura-ice'}[state.equipped?.background]||''}`} style={{width:80,height:80,fontSize:'2.4rem',border:'3px solid var(--primary)'}}>{state.player.avatar}</div>
+              {state.equipped?.hat&&<span style={{position:'absolute',top:-12,right:-8,fontSize:'1.5rem'}}>{SHOP_ITEMS.find(i=>i.id===state.equipped.hat)?.emoji}</span>}
+              {state.equipped?.pet&&<span style={{position:'absolute',bottom:-8,right:-10,fontSize:'1.3rem'}}>{SHOP_ITEMS.find(i=>i.id===state.equipped.pet)?.emoji}</span>}
+            </div>
+            <div style={{flex:1}}>
+              {editName?<div style={{display:'flex',gap:8,marginBottom:4}}><input className="inp" value={nameVal} onChange={e=>setNameVal(e.target.value)} style={{maxWidth:200}} autoFocus onKeyDown={e=>e.key==='Enter'&&(update(s=>{s.player.name=nameVal;}),setEditName(false))}/><button className="btn btn-primary btn-sm" onClick={()=>{update(s=>{s.player.name=nameVal;});setEditName(false);}}>Save</button></div>:<div style={{fontWeight:800,fontSize:'1.3rem',marginBottom:2,cursor:'pointer'}} onClick={()=>setEditName(true)}>{state.player.name} ✏️</div>}
+              <div style={{fontSize:'.82rem',color:'var(--accent)',marginBottom:6}}>{titleDisplay}</div>
+              <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><span className="badge badge-xp">Level {state.player.level}</span><span className="badge badge-coin">{state.player.xp} XP total</span><div className="streak-badge">🔥 {state.player.streak} day streak</div></div>
+            </div>
+            <div style={{textAlign:'right'}}><div className="coin-display" style={{marginBottom:8}}>🪙 {state.player.coins}</div><div style={{fontSize:'.72rem',color:'var(--text-muted)'}}>Longest: {state.player.longestStreak}d</div></div>
+          </div>
+          <div style={{marginTop:12}}>
+            <div style={{display:'flex',justifyContent:'space-between',fontSize:'.75rem',color:'var(--text-muted)',marginBottom:4}}><span>Level {state.player.level} → {state.player.level+1}</span><span>{prog.current}/{prog.needed} XP</span></div>
+            <div className="xp-bar" style={{height:10}}><div className="xp-fill" style={{width:`${prog.pct}%`}}/></div>
+          </div>
+          {/* Equipment Slots */}
+          <div style={{marginTop:14,borderTop:'1px solid var(--border)',paddingTop:12}}>
+            <div style={{fontSize:'.72rem',color:'var(--text-muted)',marginBottom:8,fontWeight:600,textTransform:'uppercase',letterSpacing:.5}}>Equipped</div>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+              {[{type:'hat',label:'Hat'},{type:'pet',label:'Pet'},{type:'background',label:'Aura'},{type:'accessory',label:'Accessory'},{type:'title',label:'Title'}].map(slot=>{
+                const item=state.equipped?.[slot.type]?SHOP_ITEMS.find(i=>i.id===state.equipped[slot.type]):null;
+                return(
+                  <div key={slot.type} className={`equip-slot${item?' active':''}`}>
+                    <div style={{fontSize:'1.5rem',minHeight:'1.5rem'}}>{item?item.emoji:'—'}</div>
+                    <div style={{fontSize:'.62rem',color:'var(--text-muted)',marginTop:3}}>{slot.label}</div>
+                    {item&&<div style={{fontSize:'.65rem',fontWeight:700,color:'var(--primary)',marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:68}}>{item.name}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="card">
+          <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>📈 Lifetime Stats</div>
+          {[{label:'Transactions',val:state.stats?.totalTransactions||0,emoji:'📝'},{label:'Quests Done',val:state.quests?.completedTotal||0,emoji:'⚔️'},{label:'Achievements',val:(state.achievements||[]).length,emoji:'🏆'},{label:'Categories Used',val:(state.stats?.categoriesUsed||[]).length,emoji:'🗂️'},{label:'Login Days',val:(state.stats?.loginDays||[]).length,emoji:'📅'}].map(s=>(
+            <div key={s.label} style={{display:'flex',justifyContent:'space-between',padding:'6px 0',borderBottom:'1px solid var(--border)',fontSize:'.85rem'}}><span style={{color:'var(--text-muted)'}}>{s.emoji} {s.label}</span><span style={{fontWeight:700}}>{s.val}</span></div>
+          ))}
+        </div>
+
+        <div className="card">
+          <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>💾 Data Management</div>
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            <button className="btn btn-primary" onClick={exportData}>📤 Export Backup</button>
+            <label className="btn btn-secondary" style={{cursor:'pointer',justifyContent:'center'}}>📥 Import Backup<input type="file" accept=".json" onChange={importData} style={{display:'none'}}/></label>
+            <button className="btn btn-secondary" onClick={()=>setModal(<div>
+              <div style={{fontWeight:700,fontSize:'1rem',marginBottom:8}}>🔄 Restore Demo Data</div>
+              <div style={{fontSize:'.85rem',color:'var(--text-muted)',marginBottom:16}}>Reloads the sample budget from when you first opened the app. Your theme, sounds, and tips preferences are kept.</div>
+              <button className="btn btn-primary" style={{width:'100%'}} onClick={()=>{
+                const fresh=demoState();
+                fresh.settings.theme=state.settings.theme||'default';
+                fresh.settings.sounds=state.settings.sounds!==false;
+                fresh.settings.tipsEnabled=state.settings.tipsEnabled===false?false:true;
+                fresh.settings.tipsSeen=[];
+                localStorage.setItem('BudgetQuest_state',JSON.stringify(fresh));
+                IDB.set('state',fresh).finally(()=>window.location.reload());
+              }}>Yes, Restore Demo Data</button>
+            </div>)}>🔄 Restore Demo Data</button>
+            <button className="btn btn-danger" onClick={()=>setModal(<div>
+              <div style={{fontWeight:700,fontSize:'1rem',marginBottom:8,color:'var(--danger)'}}>⚠️ Full Reset</div>
+              <div style={{fontSize:'.85rem',color:'var(--text-muted)',marginBottom:16}}>Permanently deletes all data and progress. Export a backup first!</div>
+              <button className="btn btn-danger" style={{width:'100%'}} onClick={()=>{
+                const fresh=defaultState();
+                fresh.settings.theme=state.settings.theme||'default';
+                fresh.settings.sounds=state.settings.sounds!==false;
+                fresh.settings.tipsEnabled=state.settings.tipsEnabled===false?false:true;
+                fresh.settings.tipsSeen=[];
+                localStorage.setItem('BudgetQuest_state',JSON.stringify(fresh));
+                IDB.set('state',fresh).finally(()=>window.location.reload());
+              }}>Yes, Reset Everything</button>
+            </div>)}>🗑️ Full Reset</button>
+          </div>
+          <div style={{marginTop:12,fontSize:'.72rem',color:'var(--text-muted)'}}>Auto-saved · IDB sync every 5 min · Last: {state.meta?.lastSave?new Date(state.meta.lastSave).toLocaleTimeString():'—'}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Settings Panel ───────────────────────────────────────────
+function SettingsPanel({state,update,checkAchievement,toast,playSound}){
+  const [open,setOpen]=useState(false);
+  return(
+    <>
+      <button onClick={()=>setOpen(o=>!o)} style={{position:'fixed',bottom:20,right:20,width:44,height:44,borderRadius:'50%',background:'var(--primary)',border:'none',fontSize:'1.2rem',cursor:'pointer',zIndex:200,boxShadow:'0 0 16px var(--primary-glow)',display:'flex',alignItems:'center',justifyContent:'center'}}>⚙️</button>
+      {open&&(
+        <div style={{position:'fixed',bottom:70,right:20,background:'var(--surface)',border:'1px solid var(--border)',borderRadius:14,padding:16,width:250,zIndex:200,boxShadow:'0 8px 32px rgba(0,0,0,.5)'}} className="animate-in">
+          <div style={{fontWeight:700,marginBottom:12,fontSize:'.9rem'}}>⚙️ Settings</div>
+          <div style={{fontSize:'.8rem',color:'var(--text-muted)',marginBottom:6}}>Theme</div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6,marginBottom:14}}>
+            {THEMES.map(t=>(
+              <button key={t.id} onClick={()=>{update(s=>{s.settings.theme=t.id;checkAchievement(s,'theme_change');});playSound('coin');toast(`Theme: ${t.name}`);}} style={{padding:'6px 8px',borderRadius:8,border:`1px solid ${state.settings.theme===t.id?'var(--primary)':'var(--border)'}`,background:state.settings.theme===t.id?'rgba(124,58,237,.15)':'var(--surface2)',cursor:'pointer',fontSize:'.75rem',color:'var(--text)',display:'flex',alignItems:'center',gap:4}}>
+                {t.emoji} {t.name}
+              </button>
+            ))}
+          </div>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:'.82rem'}}>
+            <span style={{color:'var(--text-muted)'}}>Sound Effects</span>
+            <button onClick={()=>update(s=>{s.settings.sounds=!s.settings.sounds;})} style={{background:state.settings.sounds?'var(--primary)':'var(--surface2)',border:'1px solid var(--border)',borderRadius:999,width:42,height:24,cursor:'pointer',position:'relative',transition:'background .2s',flexShrink:0}}>
+              <span style={{position:'absolute',top:3,left:state.settings.sounds?20:2,width:18,height:18,background:'#fff',borderRadius:'50%',transition:'left .2s',display:'block'}}/>
+            </button>
+          </div>
+          <div style={{borderTop:'1px solid var(--border)',marginTop:10,paddingTop:10}}>
+            <div style={{fontSize:'.72rem',color:'var(--text-muted)',marginBottom:6}}>💡 Tips</div>
+            <button className="btn btn-sm" onClick={()=>update(s=>{s.settings.tipsEnabled=true;s.settings.tipsSeen=[];})} style={{width:'100%',justifyContent:'center'}}>Re-show All Tips</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

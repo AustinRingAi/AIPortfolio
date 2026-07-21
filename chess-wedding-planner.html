@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chess Wedding Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── Theme 1: Black, White & Gold ── */
+[data-theme="gold"]{
+  --primary:#C9A84C;--pd:#A07830;--pl:#2A2A2A;
+  --accent:#E8C870;--bg:#111111;--card:#1C1C1C;
+  --text:#F0EAD6;--muted:#8A8070;--border:#2E2A20;
+  --nb:#161410;--input:#222018;
+  --hero1:#C9A84C;--hero2:#8A6020;
+  --checker1:#1A1A1A;--checker2:#2E2A20;
+  --gold:#C9A84C;
+  --c1:#C9A84C;--c2:#8B6914;--c3:#D4AF37;--c4:#B8860B;--c5:#DAA520;--c6:#CD853F;--c7:#BDB76B;--c8:#A0522D;
+}
+/* ── Theme 2: Crimson & Ivory ── */
+[data-theme="crimson"]{
+  --primary:#8B1A1A;--pd:#6B0E0E;--pl:#EDE0DC;
+  --accent:#CC3333;--bg:#F5F0EB;--card:#FFFFFF;
+  --text:#1A0808;--muted:#7A6060;--border:#E8D8D0;
+  --nb:#FAF5F0;--input:#F0E8E0;
+  --hero1:#8B1A1A;--hero2:#5A0808;
+  --checker1:#F5F0EB;--checker2:#1A0808;
+  --gold:#C9A84C;
+  --c1:#8B1A1A;--c2:#CC3333;--c3:#D4926A;--c4:#8B6914;--c5:#556B2F;--c6:#4A708B;--c7:#7B4A8B;--c8:#8B6A1A;
+}
+/* ── Theme 3: Royal Blue, Silver & Off-White ── */
+[data-theme="royal"]{
+  --primary:#1A3A6B;--pd:#0F2448;--pl:#1E2A42;
+  --accent:#4A7ACC;--bg:#0D1B2E;--card:#142238;
+  --text:#E8EDF5;--muted:#6A82A8;--border:#1E3050;
+  --nb:#0A1520;--input:#18283E;
+  --hero1:#1A3A6B;--hero2:#0D2040;
+  --checker1:#111D30;--checker2:#1A2D48;
+  --gold:#C0C8D8;
+  --c1:#4A7ACC;--c2:#6EA8CC;--c3:#8ABEDB;--c4:#C0C8D8;--c5:#5A8A70;--c6:#8A7ACC;--c7:#CC8A4A;--c8:#7AACC0;
+}
+
+/* ── Chess board pattern for backgrounds ── */
+.chess-bg{
+  background-image:repeating-conic-gradient(var(--checker1) 0% 25%, var(--checker2) 0% 50%);
+  background-size:24px 24px;
+  opacity:.4;
+}
+
+/* ── Layout ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;background:var(--nb);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.main{flex:1;overflow-y:auto}
+.content{padding:32px;width:100%}
+
+/* ── Sidebar ── */
+.sb-header{padding:24px 18px 16px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.sb-chess-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;margin-bottom:10px;border-radius:4px;overflow:hidden}
+.sb-chess-cell{height:8px;background:var(--checker2)}
+.sb-chess-cell.w{background:var(--gold)}
+.sb-logo{font-family:'Cinzel',serif;font-size:15px;color:var(--text);letter-spacing:.06em;line-height:1.3}
+.sb-logo .accent{color:var(--gold)}
+.sb-days{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.swatches{display:flex;gap:7px;margin-top:10px}
+.swatch{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.swatch.on{border-color:var(--text);transform:scale(1.2)}
+.sb-nav{padding:12px 10px;flex:1}
+.nav-sec{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:12px 8px 5px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:1px;transition:all .18s;user-select:none}
+.nav-item:hover{background:var(--pl);color:var(--text)}
+.nav-item.on{background:var(--primary);color:#fff}
+.nav-piece{font-size:16px;width:20px;text-align:center;line-height:1}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}
+.card+.card{margin-top:16px}
+
+/* ── Stat grid ── */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.sg3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.sc{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:12px;padding:18px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:-10px;right:-10px;font-size:48px;opacity:.06;font-family:serif}
+.sc-lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-family:'Cinzel',serif}
+.sc-val{font-size:24px;font-weight:700;color:var(--text);line-height:1}
+.sc-sub{font-size:11px;color:var(--muted);margin-top:5px}
+
+/* ── Hero ── */
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));border-radius:18px;padding:28px 30px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden}
+.hero-board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,1fr);opacity:.07;pointer-events:none}
+.hero-cell{background:transparent}
+.hero-cell.dark{background:#fff}
+.hero-names{font-family:'Cinzel',serif;font-size:19px;opacity:.95;letter-spacing:.08em;position:relative;z-index:1}
+.hero-days{font-size:62px;font-weight:700;line-height:1;margin:6px 0 3px;position:relative;z-index:1;font-family:'Cinzel',serif}
+.hero-lbl{font-size:11px;opacity:.75;letter-spacing:.14em;text-transform:uppercase;position:relative;z-index:1;font-family:'Cinzel',serif}
+.hero-date{font-size:12px;opacity:.68;margin-top:10px;position:relative;z-index:1}
+.hero-pct{position:relative;z-index:1;text-align:right}
+.hero-pct-n{font-size:36px;font-weight:700;font-family:'Cinzel',serif}
+.hero-pct-l{font-size:10px;opacity:.75;text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;font-family:'Cinzel',serif}
+.hero-pct-s{font-size:11px;opacity:.72;margin-top:3px}
+.hero-pieces{position:absolute;bottom:10px;right:16px;font-size:28px;opacity:.18;z-index:0;letter-spacing:-2px;pointer-events:none}
+
+/* ── Charts ── */
+.cg{display:flex;gap:16px;margin-bottom:20px}
+.cg>.card{flex:1;min-width:0;display:flex;flex-direction:column}
+.ct{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;font-family:'Cinzel',serif;letter-spacing:.04em}
+.legend{display:flex;flex-direction:column;gap:7px;flex:1}
+.legend-row{display:flex;align-items:center;gap:7px;font-size:12px}
+.ldot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* ── Progress ── */
+.prow{margin-bottom:13px}
+.prow:last-child{margin-bottom:0}
+.phd{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.plbl{font-size:13px;color:var(--text)}
+.pamt{font-size:12px;color:var(--muted)}
+.ptrack{height:7px;background:var(--pl);border-radius:2px;overflow:hidden}
+.pfill{height:100%;border-radius:2px;transition:width .6s ease}
+
+/* ── Tables ── */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:7px 12px;text-align:left;border-bottom:1px solid var(--border);font-weight:600;white-space:nowrap;font-family:'Cinzel',serif}
+td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--pl)}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap}
+.bg{background:rgba(80,160,80,.15);color:#70D070;border:1px solid rgba(80,160,80,.25)}
+.by{background:rgba(200,160,40,.15);color:#D4AA40;border:1px solid rgba(200,160,40,.25)}
+.br{background:rgba(180,60,60,.15);color:#D07070;border:1px solid rgba(180,60,60,.25)}
+.bb{background:rgba(60,100,180,.15);color:#7090D0;border:1px solid rgba(60,100,180,.25)}
+.bp{background:rgba(120,60,180,.15);color:#A070D0;border:1px solid rgba(120,60,180,.25)}
+.bpr{background:var(--pl);color:var(--gold);border:1px solid var(--border)}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:'Cinzel',serif;letter-spacing:.04em}
+.btn-p{background:var(--primary);color:#fff;border:1px solid var(--border)}
+.btn-p:hover{background:var(--pd)}
+.btn-g{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-g:hover{background:var(--pl)}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-fs{background:transparent;color:#C07070;border:1px solid rgba(180,80,80,.3);font-size:11px}
+.btn-fs:hover{background:rgba(180,60,60,.1)}
+
+/* ── Modal ── */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(6px)}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:460px;width:93%;max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+.mtitle{font-family:'Cinzel',serif;font-size:18px;color:var(--text);margin-bottom:18px;letter-spacing:.05em}
+
+/* ── Forms ── */
+.fg{margin-bottom:14px}
+.fl{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;display:block;font-family:'Cinzel',serif}
+.fi{width:100%;padding:9px 13px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--input);color:var(--text);font-family:inherit;outline:none;transition:border-color .18s}
+.fi:focus{border-color:var(--gold)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── Vendor cards ── */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.vcard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;transition:transform .18s,box-shadow .18s}
+.vcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.vcat{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-family:'Cinzel',serif}
+.vname{font-family:'Cinzel',serif;font-size:14px;color:var(--text);margin:5px 0 9px}
+.vinfo{font-size:12px;color:var(--muted);margin-bottom:3px;display:flex;align-items:center;gap:5px}
+.vnote{font-size:11px;color:var(--muted);background:var(--pl);border-radius:6px;padding:6px 9px;margin-top:8px;border-left:2px solid var(--gold)}
+.vamts{display:flex;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.vamt{flex:1}
+.vamt-l{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:'Cinzel',serif}
+.vamt-v{font-size:14px;font-weight:700;color:var(--text);margin-top:2px}
+
+/* ── Timeline ── */
+.tl-item{display:flex;gap:14px;margin-bottom:18px;position:relative}
+.tl-dot{width:12px;height:12px;border-radius:2px;flex-shrink:0;margin-top:3px;transform:rotate(45deg);background:var(--gold);z-index:1;position:relative}
+.tl-line{position:absolute;left:5px;top:16px;bottom:-18px;width:2px;background:var(--border)}
+.tl-time{font-size:12px;font-weight:700;color:var(--gold);min-width:72px;margin-top:2px;font-family:'Cinzel',serif}
+.tl-evt{font-size:13px;font-weight:500;color:var(--text)}
+.tl-meta{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* ── Checkbox ── */
+.cb{width:18px;height:18px;border:2px solid var(--border);border-radius:3px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .18s;background:var(--card);transform:rotate(0deg)}
+.cb.on{background:var(--primary);border-color:var(--gold)}
+
+/* ── Tag ── */
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;background:var(--pl);color:var(--gold);font-weight:500;border:1px solid var(--border)}
+
+/* ── Page header ── */
+.pey{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;font-weight:600;font-family:'Cinzel',serif}
+.pt{font-family:'Cinzel',serif;font-size:24px;font-weight:600;color:var(--text);margin-bottom:22px;letter-spacing:.04em}
+
+/* ── Chess divider ── */
+.chess-divider{display:flex;gap:0;margin:16px 0;opacity:.4}
+.chess-divider span{width:14px;height:14px;display:inline-block}
+.chess-divider span:nth-child(odd){background:var(--gold)}
+.chess-divider span:nth-child(even){background:transparent;border:1px solid var(--border)}
+
+/* ── Calendar ── */
+.cal-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px}
+.cal-hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));padding:28px 32px;color:#fff;display:flex;align-items:center;gap:24px;position:relative;overflow:hidden}
+.cal-hero-board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(3,1fr);opacity:.08;pointer-events:none}
+.cal-hero-cell.dark{background:#fff}
+.cal-ring{width:110px;height:110px;border-radius:6px;border:3px solid rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;background:rgba(255,255,255,.12);backdrop-filter:blur(4px);transform:rotate(0deg)}
+.cal-ring-n{font-size:32px;font-weight:700;line-height:1;font-family:'Cinzel',serif}
+.cal-ring-l{font-size:9px;text-transform:uppercase;letter-spacing:.12em;opacity:.8;margin-top:3px;font-family:'Cinzel',serif}
+.cal-info{flex:1}
+.cal-names{font-family:'Cinzel',serif;font-size:20px;font-weight:600;opacity:.95;letter-spacing:.06em}
+.cal-date{font-size:13px;opacity:.75;margin-top:5px}
+.cal-pills{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.cal-pill{background:rgba(255,255,255,.18);border-radius:4px;padding:4px 12px;font-size:11px;opacity:.88;font-family:'Cinzel',serif;letter-spacing:.04em}
+.cal-grid{padding:24px 28px}
+.cal-month-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-month-title{font-family:'Cinzel',serif;font-size:15px;color:var(--text);letter-spacing:.06em}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:6px}
+.cal-dow div{text-align:center;font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;padding:4px 0;font-family:'Cinzel',serif}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{height:34px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:13px;color:var(--text);cursor:default;transition:background .15s}
+.cal-day.today{background:var(--pl);color:var(--gold);font-weight:700}
+.cal-day.wedding{background:var(--primary);color:#fff;font-weight:800;border-radius:4px;box-shadow:0 3px 12px rgba(0,0,0,.3);outline:2px solid var(--gold)}
+.cal-day.empty{pointer-events:none}
+.cal-nav{background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:14px;transition:all .15s}
+.cal-nav:hover{background:var(--pl);color:var(--text)}
+
+/* ── Photo slots ── */
+.photo-slot{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.photo-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.photo-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-upload-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0);transition:background .25s;cursor:pointer;border:none;width:100%;padding:0}
+.photo-upload-overlay:hover,.photo-upload-overlay:focus{background:rgba(0,0,0,.5)}
+.photo-upload-pill{background:rgba(0,0,0,.75);color:var(--accent);border-radius:6px;padding:8px 18px;font-size:11px;font-weight:600;opacity:0;transition:opacity .25s;display:flex;align-items:center;gap:7px;pointer-events:none;border:1px solid var(--accent);font-family:'Cinzel',serif;letter-spacing:.04em}
+.photo-upload-overlay:hover .photo-upload-pill,.photo-upload-overlay:focus .photo-upload-pill{opacity:1}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── Animations ── */
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.fin{animation:fi .28s ease}
+
+/* ── Misc ── */
+.row{display:flex;align-items:center;gap:10px}
+.spacer{flex:1}
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* ── Gold accent line ── */
+.gold-bar{height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:12px 0;opacity:.5}
+
+/* ── Sidebar theme picker ── */
+.theme-pick-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;cursor:pointer;transition:all .18s;margin-bottom:2px;user-select:none}
+.theme-pick-row:hover{background:var(--pl)}
+.theme-pick-row.on{background:var(--primary)}
+.theme-pick-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(255,255,255,.25)}
+.theme-pick-name{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.03em;flex:1}
+.theme-pick-check{font-size:10px;opacity:.75}
+
+/* ── Theme card in Settings ── */
+.theme-card-item{cursor:pointer;border-radius:10px;padding:16px;transition:all .2s;border:2px solid var(--border)}
+.theme-card-item:hover{background:rgba(128,128,128,.09)!important;transform:translateY(-1px)}
+.theme-card-item.on{border-color:var(--gold)!important;background:rgba(201,168,76,.1)!important}
+
+/* ── Budget slider ── */
+.budget-slider-wrap{display:flex;align-items:center;gap:14px;margin:8px 0 4px}
+.budget-slider{flex:1;accent-color:var(--gold);cursor:pointer;height:4px}
+.budget-slider-val{font-size:18px;font-weight:700;color:var(--gold);font-family:'Cinzel',serif;min-width:80px;text-align:right;white-space:nowrap}
+
+/* ── Mobile bar ── */
+.mob-bar{display:none;background:var(--nb);border-bottom:1px solid var(--border);padding:12px 16px;align-items:center;gap:12px;position:sticky;top:0;z-index:50;flex-shrink:0}
+.hmbg{background:none;border:1px solid var(--border);border-radius:7px;width:34px;height:34px;cursor:pointer;color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .18s}
+.hmbg:hover{background:var(--pl)}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99}
+/* ── Onboarding wizard ── */
+.ob-ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:400;backdrop-filter:blur(10px)}
+.ob-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 32px;max-width:480px;width:93%;max-height:90vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.6)}
+.ob-title{font-family:'Cinzel',serif;font-size:22px;color:var(--text);margin-bottom:8px;letter-spacing:.04em}
+.ob-sub{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:24px}
+.ob-dots{display:flex;gap:7px;justify-content:center;margin-top:18px}
+.ob-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .2s}
+.ob-dot.on{background:var(--gold);transform:scale(1.2)}
+/* ── Capacity banners ── */
+.cap-warn{background:rgba(200,70,70,.12);border:1px solid rgba(200,70,70,.35);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:#D07070;font-size:13px}
+.cap-near{background:rgba(200,160,40,.12);border:1px solid rgba(200,160,40,.35);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:#D4B840;font-size:13px}
+.cap-ok{background:rgba(70,170,70,.1);border:1px solid rgba(70,170,70,.28);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:#70C870;font-size:13px}
+/* ── Undo toast ── */
+.undo-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 20px;font-size:13px;color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:350;white-space:nowrap;animation:fi .2s ease;font-family:'Cinzel',serif;letter-spacing:.04em}
+/* ── Seating chart ── */
+.seat-room{background:var(--nb);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}
+.seat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.seat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;overflow:visible}
+.seat-name-in{background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);font-family:'Cinzel',serif;font-size:13px;text-align:center;width:100%;padding:2px 4px;outline:none;margin-bottom:8px}
+.seat-name-in:focus{border-bottom-color:var(--primary)}
+.seat-slider{width:100%;margin:4px 0;accent-color:var(--primary);cursor:pointer}
+.seat-glist{text-align:left;margin-top:8px;font-size:11px;color:var(--muted);max-height:66px;overflow-y:auto}
+.seat-grow{display:flex;align-items:center;justify-content:space-between;padding:2px 0;gap:4px}
+.seat-unassign{background:none;border:none;color:#C07070;cursor:pointer;font-size:12px;padding:0 2px;line-height:1}
+/* ── Honeymoon ── */
+.hm-hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));border-radius:18px;padding:26px 28px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden}
+.hm-dest{font-family:'Cinzel',serif;font-size:22px;font-weight:600;letter-spacing:.04em;position:relative;z-index:1;margin-bottom:6px}
+.hm-dates{font-size:13px;opacity:.8;position:relative;z-index:1}
+.hm-pieces{position:absolute;bottom:8px;right:14px;font-size:30px;opacity:.14;letter-spacing:-2px;pointer-events:none}
+@media(max-width:760px){
+  .mob-bar{display:flex}
+  .app{flex-direction:column}
+  .sidebar{position:fixed;left:-230px;top:0;bottom:0;z-index:100;transition:left .25s;height:100vh}
+  .sidebar.open{left:0;box-shadow:4px 0 24px rgba(0,0,0,.4)}
+  .sg{grid-template-columns:1fr 1fr}
+  .sg3{grid-template-columns:1fr}
+  .cg{flex-direction:column}
+  .fr{grid-template-columns:1fr}
+  .content{padding:16px}
+  .vgrid{grid-template-columns:1fr}
+  .seat-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useMemo,useCallback}=React;
+
+const $=(n,d=0)=>'$'+Number(n||d).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+const days=(dt)=>Math.ceil((new Date(dt)-new Date())/86400000);
+const uid=()=>Date.now()+Math.random().toString(36).slice(2);
+
+const THEMES=[
+  {id:'gold',name:'Black & Gold',desc:'Timeless Elegance',p:['#C9A84C','#1C1C1C','#A07830']},
+  {id:'crimson',name:'Crimson & Ivory',desc:'Passionate & Bold',p:['#8B1A1A','#F5F0EB','#CC3333']},
+  {id:'royal',name:'Royal & Silver',desc:'Regal Splendor',p:['#1A3A6B','#0D1B2E','#4A7ACC']},
+];
+
+const CHART_COLORS={
+  gold:  ['#C9A84C','#8B6914','#D4AF37','#B8860B','#DAA520','#CD853F','#BDB76B','#A0522D'],
+  crimson:['#8B1A1A','#CC3333','#D4926A','#8B6914','#556B2F','#4A708B','#7B4A8B','#8B6A1A'],
+  royal: ['#4A7ACC','#6EA8CC','#8ABEDB','#C0C8D8','#5A8A70','#8A7ACC','#CC8A4A','#7AACC0'],
+};
+const THEME_PRIMARY={gold:'#C9A84C',crimson:'#8B1A1A',royal:'#1A3A6B'};
+const THEME_PD     ={gold:'#8A6020',crimson:'#5A0808',royal:'#0F2448'};
+// Per-theme bar chart colors: budget bar, actual bar, axis text, grid line
+const BAR_COLORS={
+  gold:   {b:'#C9A84C99',a:'#E8C870DD',text:'#8A8070',grid:'rgba(128,128,128,.1)'},
+  crimson:{b:'#8B1A1AAA',a:'#CC3333CC',text:'#7A6060',grid:'rgba(128,128,128,.1)'},
+  royal:  {b:'#4A7ACCBB',a:'#C0C8D8EE',text:'#6A82A8',grid:'rgba(255,255,255,.08)'},
+};
+
+const BLANK={
+  partner1:'',partner2:'',weddingDate:'',totalBudget:0,
+  venueName:'',venueCapacity:0,
+  vendors:[],guests:[],tasks:[],expenses:[],registry:[],timeline:[],photos:{},
+  budgets:{},
+  seating:{tables:[]},
+  honeymoon:{destination:'',departDate:'',returnDate:'',totalBudget:0,categories:{},expenses:[],packing:[]}
+};
+
+const SAMPLE={
+  weddingDate:'2027-01-22',partner1:'Victoria',partner2:'Edmund',totalBudget:35000,
+  vendors:[
+    {id:1,cat:'Venue',name:'The Grand Chessboard Hall',contact:'Sarah Collins',email:'events@grandchessboard.com',phone:'555-0101',contracted:8000,paid:4000,status:'Booked',notes:'Includes grand chess set display, parking for 120'},
+    {id:2,cat:'Photography',name:'Checkmate Studios',contact:'Claire Dubois',email:'hello@checkmatestudios.com',phone:'555-0102',contracted:4500,paid:1500,status:'Booked',notes:'Full day + engagement session included'},
+    {id:3,cat:'Catering',name:'The King\'s Feast',contact:'Marco Vitelli',email:'marco@kingsfeasting.co',phone:'555-0103',contracted:7200,paid:2000,status:'Booked',notes:'Tasting scheduled June 3rd'},
+    {id:4,cat:'Florals',name:'Knight\'s Garden Florals',contact:'Lily Park',email:'lily@knightsgarden.com',phone:'555-0104',contracted:3000,paid:500,status:'Booked',notes:'White rose & dark greenery theme'},
+    {id:5,cat:'Music / DJ',name:'Endgame Entertainment',contact:'Alex Rivera',email:'alex@endgamejockey.com',phone:'555-0105',contracted:1800,paid:600,status:'Booked',notes:'Cocktail hour playlist approved'},
+    {id:6,cat:'Hair & Makeup',name:'Queen\'s Beauty Salon',contact:'Natasha Kim',email:'n.kim@queensalon.com',phone:'555-0106',contracted:1200,paid:400,status:'Booked',notes:'Trial booked for August 2nd'},
+    {id:7,cat:'Cake',name:'Checkered Cake Co.',contact:'Jen Moore',email:'jen@checkeredcake.com',phone:'555-0107',contracted:800,paid:200,status:'Booked',notes:'Chess-board layered cake, 4 tiers'},
+    {id:8,cat:'Officiant',name:'Rev. Anna Whitfield',contact:'Anna Whitfield',email:'anna@weddingwords.com',phone:'555-0108',contracted:600,paid:300,status:'Booked',notes:'Chess-themed ceremony script in progress'},
+    {id:9,cat:'Videography',name:'Rook & Roll Films',contact:'Tom Lawrence',email:'tom@rookandroll.film',phone:'555-0109',contracted:3500,paid:0,status:'Pending',notes:'Contract pending signature'},
+    {id:10,cat:'Invitations',name:'Black & White Press',contact:'Olivia Strand',email:'hi@blackwhitepress.co',phone:'555-0110',contracted:450,paid:450,status:'Paid',notes:'Chess-motif suite fully delivered'},
+  ],
+  expenses:[
+    {id:1,cat:'Venue',desc:'Venue deposit',amount:4000,date:'2025-11-10',vendor:'The Grand Chessboard Hall',paid:true},
+    {id:2,cat:'Photography',desc:'Photographer retainer',amount:1500,date:'2025-12-01',vendor:'Checkmate Studios',paid:true},
+    {id:3,cat:'Catering',desc:'Catering deposit',amount:2000,date:'2026-01-15',vendor:'The King\'s Feast',paid:true},
+    {id:4,cat:'Florals',desc:'Floral deposit',amount:500,date:'2026-02-01',vendor:'Knight\'s Garden Florals',paid:true},
+    {id:5,cat:'Music / DJ',desc:'DJ deposit',amount:600,date:'2026-02-10',vendor:'Endgame Entertainment',paid:true},
+    {id:6,cat:'Invitations',desc:'Invitation suite full payment',amount:450,date:'2026-03-01',vendor:'Black & White Press',paid:true},
+    {id:7,cat:'Hair & Makeup',desc:'Makeup artist deposit',amount:400,date:'2026-03-15',vendor:'Queen\'s Beauty Salon',paid:true},
+    {id:8,cat:'Cake',desc:'Cake deposit',amount:200,date:'2026-04-01',vendor:'Checkered Cake Co.',paid:true},
+    {id:9,cat:'Officiant',desc:'Officiant deposit',amount:300,date:'2026-04-10',vendor:'Rev. Anna Whitfield',paid:true},
+    {id:10,cat:'Attire',desc:'Wedding gown',amount:2800,date:'2026-01-20',vendor:'Bridal Boutique',paid:true},
+    {id:11,cat:'Attire',desc:'Alterations (final)',amount:350,date:'2026-08-01',vendor:'Bridal Boutique',paid:false},
+    {id:12,cat:'Rings',desc:'Wedding bands (his & hers)',amount:1800,date:'2026-05-01',vendor:'Jewelers Row',paid:true},
+    {id:13,cat:'Transportation',desc:'Limo service',amount:800,date:'2026-09-12',vendor:'Classic Rides',paid:false},
+    {id:14,cat:'Miscellaneous',desc:'Chess piece favors',amount:380,date:'2026-07-01',vendor:'Various',paid:false},
+    {id:15,cat:'Videography',desc:'Videographer retainer',amount:1200,date:'2026-05-15',vendor:'Rook & Roll Films',paid:false},
+  ],
+  budgets:{
+    'Venue':8500,'Photography':5000,'Catering':7500,'Florals':3200,
+    'Music / DJ':2000,'Hair & Makeup':1400,'Cake':900,'Officiant':700,
+    'Videography':3500,'Invitations':500,'Attire':3500,'Rings':2000,
+    'Transportation':1000,'Miscellaneous':500,
+  },
+  guests:[
+    {id:1,name:'Margaret & Robert Chen',count:2,rsvp:'Confirmed',dietary:'None',table:1,side:'Both',notes:''},
+    {id:2,name:'Sophie Williams',count:1,rsvp:'Confirmed',dietary:'Vegetarian',table:2,side:'Bride',notes:'Maid of honor'},
+    {id:3,name:'Thomas & Claire Davis',count:2,rsvp:'Confirmed',dietary:'None',table:1,side:'Groom',notes:'Best man + partner'},
+    {id:4,name:'Dr. Patricia Reynolds',count:1,rsvp:'Confirmed',dietary:'Gluten-free',table:3,side:'Bride',notes:''},
+    {id:5,name:'Oliver & Mei Tanaka',count:2,rsvp:'Confirmed',dietary:'None',table:4,side:'Both',notes:''},
+    {id:6,name:'Charlotte Brooks',count:1,rsvp:'Pending',dietary:'Vegan',table:0,side:'Bride',notes:'Bridesmaid'},
+    {id:7,name:'Ethan & Grace Foster',count:2,rsvp:'Confirmed',dietary:'None',table:5,side:'Groom',notes:''},
+    {id:8,name:'Isabelle Laurent',count:1,rsvp:'Confirmed',dietary:'Nut allergy',table:2,side:'Bride',notes:''},
+    {id:9,name:'William & Ana Rodriguez',count:2,rsvp:'Confirmed',dietary:'None',table:6,side:'Groom',notes:''},
+    {id:10,name:'Audrey Fleming',count:1,rsvp:'Declined',dietary:'None',table:0,side:'Bride',notes:'Will send a gift'},
+    {id:11,name:'Nathan & Julia Park',count:2,rsvp:'Pending',dietary:'Halal',table:0,side:'Both',notes:''},
+    {id:12,name:'Vivienne Cross',count:1,rsvp:'Confirmed',dietary:'None',table:3,side:'Bride',notes:'Aunt of bride'},
+    {id:13,name:'Sebastian & Clara Hunt',count:3,rsvp:'Confirmed',dietary:'None',table:7,side:'Groom',notes:'Bringing child (age 4)'},
+    {id:14,name:'Lily & James Moore',count:2,rsvp:'Confirmed',dietary:'Vegetarian',table:4,side:'Both',notes:''},
+    {id:15,name:'Alexander Webb',count:1,rsvp:'Pending',dietary:'None',table:0,side:'Groom',notes:''},
+  ],
+  tasks:[
+    {id:1,task:'Book venue',cat:'Venue',priority:'High',status:'Done',due:'2025-11-01',who:'Victoria'},
+    {id:2,task:'Hire photographer',cat:'Photography',priority:'High',status:'Done',due:'2025-12-01',who:'Victoria'},
+    {id:3,task:'Book caterer',cat:'Catering',priority:'High',status:'Done',due:'2026-01-15',who:'Edmund'},
+    {id:4,task:'Order wedding gown',cat:'Attire',priority:'High',status:'Done',due:'2026-01-20',who:'Victoria'},
+    {id:5,task:'Send save-the-dates',cat:'Stationery',priority:'High',status:'Done',due:'2026-02-01',who:'Victoria'},
+    {id:6,task:'Book florist',cat:'Florals',priority:'High',status:'Done',due:'2026-02-01',who:'Victoria'},
+    {id:7,task:'Hire DJ',cat:'Music',priority:'Medium',status:'Done',due:'2026-02-10',who:'Edmund'},
+    {id:8,task:'Send formal invitations',cat:'Stationery',priority:'High',status:'Done',due:'2026-03-01',who:'Victoria'},
+    {id:9,task:'Schedule hair & makeup trial',cat:'Beauty',priority:'Medium',status:'Done',due:'2026-03-15',who:'Victoria'},
+    {id:10,task:'Purchase wedding rings',cat:'Rings',priority:'High',status:'Done',due:'2026-05-01',who:'Both'},
+    {id:11,task:'Book honeymoon flights & hotel',cat:'Honeymoon',priority:'High',status:'In Progress',due:'2026-05-20',who:'Edmund'},
+    {id:12,task:'Sign videographer contract',cat:'Videography',priority:'Medium',status:'In Progress',due:'2026-05-30',who:'Edmund'},
+    {id:13,task:'Finalize guest seating chart',cat:'Guests',priority:'High',status:'Not Started',due:'2026-07-01',who:'Victoria'},
+    {id:14,task:'Order chess piece favors',cat:'Miscellaneous',priority:'Medium',status:'Not Started',due:'2026-07-15',who:'Both'},
+    {id:15,task:'Gown alterations appointment',cat:'Attire',priority:'High',status:'Not Started',due:'2026-08-01',who:'Victoria'},
+    {id:16,task:'Final catering tasting & headcount',cat:'Catering',priority:'High',status:'Not Started',due:'2026-08-15',who:'Edmund'},
+    {id:17,task:'Confirm all vendor arrival times',cat:'Vendors',priority:'High',status:'Not Started',due:'2026-08-25',who:'Both'},
+    {id:18,task:'Write personal vows',cat:'Ceremony',priority:'High',status:'In Progress',due:'2026-09-01',who:'Both'},
+    {id:19,task:'Final gown fitting',cat:'Attire',priority:'High',status:'Not Started',due:'2026-09-05',who:'Victoria'},
+    {id:20,task:'Prepare ceremony programs',cat:'Stationery',priority:'Medium',status:'Not Started',due:'2026-09-05',who:'Victoria'},
+    {id:21,task:'Send thank-you notes',cat:'Post-Wedding',priority:'Medium',status:'Not Started',due:'2026-10-12',who:'Both'},
+  ],
+  registry:[
+    {id:1,item:'KitchenAid Stand Mixer',store:'Williams Sonoma',price:449,gifted:true,thankYou:true,giftedBy:'Margaret Chen'},
+    {id:2,item:'Luxury Chess Set (Mahogany)',store:'The Chess Store',price:299,gifted:true,thankYou:false,giftedBy:'Thomas Davis'},
+    {id:3,item:'Nespresso Machine',store:'Amazon',price:229,gifted:false,thankYou:false,giftedBy:''},
+    {id:4,item:'Cast Iron Cookware Set',store:'Amazon',price:89,gifted:true,thankYou:true,giftedBy:'Sophie Williams'},
+    {id:5,item:'Silk Duvet Set (King)',store:'Brooklinen',price:359,gifted:false,thankYou:false,giftedBy:''},
+    {id:6,item:'Vitamix Blender',store:'Williams Sonoma',price:549,gifted:false,thankYou:false,giftedBy:''},
+    {id:7,item:'Instant Pot Duo',store:'Target',price:99,gifted:true,thankYou:true,giftedBy:'Vivienne Cross'},
+    {id:8,item:'Linen Towel Set',store:'Pottery Barn',price:149,gifted:false,thankYou:false,giftedBy:''},
+    {id:9,item:'Honeymoon Fund Contribution',store:'Zola',price:200,gifted:true,thankYou:false,giftedBy:'Oliver & Mei Tanaka'},
+    {id:10,item:'Smart Home Hub',store:'Best Buy',price:199,gifted:false,thankYou:false,giftedBy:''},
+  ],
+  timeline:[
+    {id:1,time:'7:00 AM',evt:'Bridal party hair & makeup begins',who:'Victoria + Bridesmaids',cat:'Beauty'},
+    {id:2,time:'9:00 AM',evt:'Photographer arrives — getting ready shots',who:'Checkmate Studios',cat:'Photo'},
+    {id:3,time:'10:30 AM',evt:'Bride into wedding gown',who:'Victoria + family',cat:'Attire'},
+    {id:4,time:'11:30 AM',evt:'First look photos at the chessboard',who:'Victoria & Edmund',cat:'Photo'},
+    {id:5,time:'12:00 PM',evt:'Guest arrival begins',who:'Ushers',cat:'Ceremony'},
+    {id:6,time:'1:00 PM',evt:'Ceremony begins — The Opening Move',who:'All guests',cat:'Ceremony'},
+    {id:7,time:'1:50 PM',evt:'Ceremony ends — Checkmate! ♛',who:'Everyone',cat:'Ceremony'},
+    {id:8,time:'2:00 PM',evt:'Cocktail hour & couple portraits',who:'Couple + Guests',cat:'Reception'},
+    {id:9,time:'3:30 PM',evt:'Guests seated for reception dinner',who:'Ushers',cat:'Reception'},
+    {id:10,time:'4:00 PM',evt:'Grand entrance & first dance',who:'Victoria & Edmund',cat:'Reception'},
+    {id:11,time:'4:20 PM',evt:'Welcome toasts',who:'MOH + Best Man',cat:'Reception'},
+    {id:12,time:'4:40 PM',evt:'Dinner service — The King\'s Feast',who:'Catering team',cat:'Catering'},
+    {id:13,time:'6:00 PM',evt:'Chess-board cake cutting',who:'Victoria & Edmund',cat:'Reception'},
+    {id:14,time:'6:30 PM',evt:'Open dancing floor',who:'All guests',cat:'Music'},
+    {id:15,time:'9:00 PM',evt:'Bouquet toss',who:'Victoria',cat:'Reception'},
+    {id:16,time:'10:00 PM',evt:'Last dance & grand exit',who:'All',cat:'Reception'},
+    {id:17,time:'10:30 PM',evt:'Venue closes — end of a perfect evening',who:'Venue staff',cat:'Venue'},
+  ],
+  photos:{},
+  venueCapacity:120,
+  venueName:'The Grand Chessboard Hall',
+  seating:{tables:[
+    {id:1,name:'Table 1',seats:8},
+    {id:2,name:'Table 2',seats:8},
+    {id:3,name:'Table 3',seats:8},
+    {id:4,name:'Table 4',seats:8},
+    {id:5,name:'Table 5',seats:8},
+    {id:6,name:'Table 6',seats:8},
+    {id:7,name:'Table 7',seats:8},
+    {id:8,name:'Sweetheart Table',seats:2},
+  ]},
+  honeymoon:{
+    destination:'Amalfi Coast, Italy',
+    departDate:'2026-09-14',
+    returnDate:'2026-09-24',
+    totalBudget:8000,
+    categories:{'Flights':2500,'Hotel':3000,'Activities':800,'Dining':900,'Shopping':400,'Misc':400},
+    expenses:[
+      {id:1,cat:'Flights',desc:'Round-trip flights (JFK→NAP)',amount:2400,date:'2026-04-01',paid:true},
+      {id:2,cat:'Hotel',desc:'Villa Rufolo — 10 nights',amount:3000,date:'2026-04-15',paid:true},
+      {id:3,cat:'Activities',desc:'Boat tour deposit',amount:180,date:'2026-05-01',paid:false},
+      {id:4,cat:'Dining',desc:'Restaurant reservations',amount:400,date:'2026-09-14',paid:false},
+    ],
+    packing:[
+      {id:1,item:'Passports',done:true},
+      {id:2,item:'Travel insurance docs',done:true},
+      {id:3,item:'Sunscreen & beach gear',done:false},
+      {id:4,item:'Formal dinner outfits',done:false},
+      {id:5,item:'Camera & chargers',done:false},
+      {id:6,item:'EU power adapters',done:false},
+      {id:7,item:'Honeymoon itinerary',done:false},
+      {id:8,item:'Euros & credit cards',done:false},
+    ],
+  },
+};
+
+// Chess piece unicode map by category
+const PIECES={
+  'Venue':'♜','Photography':'♝','Catering':'♛','Florals':'♞',
+  'Music / DJ':'♟','Hair & Makeup':'♛','Cake':'♚','Officiant':'♝',
+  'Videography':'♜','Invitations':'♟','Attire':'♛','Rings':'♔',
+  'Transportation':'♞','Miscellaneous':'♟',
+  'Dashboard':'♔','Vendors':'♖','Budget':'♕','Guests':'♗',
+  'Tasks':'♘','Timeline':'♙','Registry':'♟','Settings':'♚',
+};
+
+function Donut({data,labels,colors,center,sub,size=154}){
+  const ref=useRef(null),ch=useRef(null);
+  useEffect(()=>{
+    if(!ref.current)return;
+    if(ch.current){ch.current.destroy();ch.current=null;}
+    ch.current=new Chart(ref.current,{
+      type:'doughnut',
+      data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0,hoverOffset:5}]},
+      options:{
+        responsive:false,cutout:'72%',
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw}`}}},
+        animation:{duration:700}
+      }
+    });
+    return()=>{if(ch.current){ch.current.destroy();ch.current=null;}};
+  },[JSON.stringify(data),JSON.stringify(colors)]);
+  return(
+    <div style={{position:'relative',width:size,height:size,flexShrink:0}}>
+      <canvas ref={ref} width={size} height={size}/>
+      {center&&(
+        <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',pointerEvents:'none'}}>
+          <div style={{fontSize:17,fontWeight:700,color:'var(--text)',fontFamily:"'Cinzel',serif"}}>{center}</div>
+          {sub&&<div style={{fontSize:9,color:'var(--muted)',marginTop:2,textTransform:'uppercase',letterSpacing:'.08em',fontFamily:"'Cinzel',serif"}}>{sub}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BarC({cats,budgets,actuals,theme}){
+  const ref=useRef(null),ch=useRef(null);
+  useEffect(()=>{
+    if(!ref.current)return;
+    if(ch.current){ch.current.destroy();ch.current=null;}
+    const cc=BAR_COLORS[theme]||BAR_COLORS.gold;
+    ch.current=new Chart(ref.current,{
+      type:'bar',
+      data:{
+        labels:cats,
+        datasets:[
+          {label:'Budget',data:budgets,backgroundColor:cc.b,borderRadius:3,barPercentage:.6},
+          {label:'Actual',data:actuals,backgroundColor:cc.a,borderRadius:3,barPercentage:.6},
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10,padding:12,color:cc.text}}},
+        scales:{
+          x:{grid:{display:false},ticks:{font:{size:10},maxRotation:40,color:cc.text}},
+          y:{grid:{color:cc.grid},ticks:{font:{size:10},color:cc.text,callback:v=>'$'+(v/1000).toFixed(0)+'k'}}
+        },
+        animation:{duration:600}
+      }
+    });
+    return()=>{if(ch.current){ch.current.destroy();ch.current=null;}};
+  },[JSON.stringify(cats),JSON.stringify(budgets),JSON.stringify(actuals),theme]);
+  return <canvas ref={ref}/>;
+}
+
+// ── Photo placeholder SVGs ─────────────────────────────────────
+// Romantic gradient placeholders — warm golden sunset / deep evening
+const PHOLDER_1='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="260"><defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="%231A1008"/><stop offset=".5" stop-color="%23301C0A"/><stop offset="1" stop-color="%231A1008"/></linearGradient><radialGradient id="glow" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="%23E8A030" stop-opacity=".42"/><stop offset=".55" stop-color="%23C9A84C" stop-opacity=".16"/><stop offset="1" stop-color="%23C9A84C" stop-opacity="0"/></radialGradient></defs><rect width="800" height="260" fill="url(%23sky)"/><rect width="800" height="260" fill="url(%23glow)"/><text x="400" y="133" text-anchor="middle" font-size="66" font-family="serif" fill="%23C9A84C" opacity=".18">♔♛</text><text x="400" y="172" text-anchor="middle" font-size="10" font-family="Georgia,serif" fill="%23C9A84C" opacity=".48" letter-spacing="5">THE OPENING MOVE</text></svg>';
+const PHOLDER_2='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="260"><defs><linearGradient id="eve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="%230A1018"/><stop offset=".5" stop-color="%23122038"/><stop offset="1" stop-color="%230A1018"/></linearGradient><radialGradient id="glow" cx=".5" cy=".5" r=".52"><stop offset="0" stop-color="%234A7ACC" stop-opacity=".32"/><stop offset=".55" stop-color="%232A4A7A" stop-opacity=".12"/><stop offset="1" stop-color="%232A4A7A" stop-opacity="0"/></radialGradient></defs><rect width="800" height="260" fill="url(%23eve)"/><rect width="800" height="260" fill="url(%23glow)"/><text x="400" y="133" text-anchor="middle" font-size="66" font-family="serif" fill="%23A0B8D8" opacity=".18">♚♕</text><text x="400" y="172" text-anchor="middle" font-size="10" font-family="Georgia,serif" fill="%23A0B8D8" opacity=".48" letter-spacing="5">CHECKMATE FOREVER</text></svg>';
+
+// ── Photo Panel — upload + smooth drag-to-reposition ───────────────
+function PhotoPanel({photoKey,data,setData,label}){
+  const fileRef=useRef(null);
+  const divRef=useRef(null);
+  const dragState=useRef(null);
+  const rafRef=useRef(null);
+  const [hovered,setHovered]=useState(false);
+
+  const photos=data.photos||{};
+  const imgSrc=photos[photoKey]||null;
+  const posX=photos[photoKey+'_x']??50;
+  const posY=photos[photoKey+'_y']??50;
+
+  // Cleanup RAF on unmount
+  useEffect(()=>()=>{if(rafRef.current)cancelAnimationFrame(rafRef.current);},[]);
+
+  // Smooth lerp animation loop — runs only during active drag
+  const startLerp=()=>{
+    const tick=()=>{
+      const ds=dragState.current;
+      if(!ds){rafRef.current=null;return;}
+      // Ease toward target (0.09 = smooth but responsive)
+      ds.curX+=(ds.targetX-ds.curX)*0.09;
+      ds.curY+=(ds.targetY-ds.curY)*0.09;
+      if(divRef.current)
+        divRef.current.style.backgroundPosition=`${ds.curX}% ${ds.curY}%`;
+      rafRef.current=requestAnimationFrame(tick);
+    };
+    if(rafRef.current)cancelAnimationFrame(rafRef.current);
+    rafRef.current=requestAnimationFrame(tick);
+  };
+
+  // Document-level listeners so drag continues outside the element
+  useEffect(()=>{
+    const onMove=e=>{
+      if(!dragState.current)return;
+      const ds=dragState.current;
+      const dx=e.clientX-ds.startX, dy=e.clientY-ds.startY;
+      if(Math.abs(dx)>4||Math.abs(dy)>4)ds.moved=true;
+      // Divisor 1.4× container → relaxed, forgiving sensitivity
+      ds.targetX=Math.max(0,Math.min(100,ds.startPosX-(dx/(ds.cW*1.4))*100));
+      ds.targetY=Math.max(0,Math.min(100,ds.startPosY-(dy/(ds.cH*1.4))*100));
+    };
+    const onUp=()=>{
+      if(!dragState.current)return;
+      const{moved,curX,curY}=dragState.current;
+      dragState.current=null;
+      document.body.style.cursor='';
+      if(!moved){
+        fileRef.current?.click();
+      }else{
+        setData(d=>({...d,photos:{...(d.photos||{}),[photoKey+'_x']:Math.round(curX*10)/10,[photoKey+'_y']:Math.round(curY*10)/10}}));
+      }
+    };
+    document.addEventListener('mousemove',onMove);
+    document.addEventListener('mouseup',onUp);
+    return()=>{document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);};
+  },[photoKey,setData]);
+
+  const onMouseDown=e=>{
+    if(!imgSrc){fileRef.current?.click();return;}
+    e.preventDefault();
+    const r=e.currentTarget.getBoundingClientRect();
+    dragState.current={
+      startX:e.clientX,startY:e.clientY,
+      startPosX:posX,startPosY:posY,
+      cW:r.width,cH:r.height,
+      moved:false,
+      curX:posX,curY:posY,
+      targetX:posX,targetY:posY
+    };
+    document.body.style.cursor='grabbing';
+    startLerp();
+  };
+
+  const upload=file=>{
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        const MAX=1400;
+        let w=img.width,h=img.height;
+        if(w>MAX||h>MAX){if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+        const cv=document.createElement('canvas');
+        cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        const url=cv.toDataURL('image/jpeg',0.82);
+        setData(d=>({...d,photos:{...(d.photos||{}),[photoKey]:url,[photoKey+'_x']:50,[photoKey+'_y']:50}}));
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return(
+    <div className="photo-slot" style={{height:200}}>
+      <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}}
+        onChange={e=>{upload(e.target.files[0]);e.target.value='';}}/>
+      {imgSrc
+        ?<div ref={divRef} style={{width:'100%',height:'100%',backgroundImage:`url(${imgSrc})`,backgroundSize:'160%',backgroundPosition:`${posX}% ${posY}%`,backgroundRepeat:'no-repeat'}}/>
+        :<img src={photoKey==='hero1'?PHOLDER_1:PHOLDER_2} alt="Wedding" style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+      }
+      {/* Bottom gradient + label */}
+      <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(0,0,0,.5) 0%,transparent 60%)',pointerEvents:'none',zIndex:1}}/>
+      <div style={{position:'absolute',bottom:14,left:16,color:'#fff',fontFamily:"'Cinzel',serif",fontSize:14,letterSpacing:'.06em',textShadow:'0 1px 6px rgba(0,0,0,.7)',pointerEvents:'none',zIndex:2}}>
+        {label}
+      </div>
+      {/* Hover overlay */}
+      <div
+        onMouseDown={onMouseDown}
+        onMouseEnter={()=>setHovered(true)}
+        onMouseLeave={()=>setHovered(false)}
+        style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',
+          background:hovered?'rgba(0,0,0,.42)':'rgba(0,0,0,0)',transition:'background .25s',
+          cursor:imgSrc?'grab':'pointer',zIndex:3}}
+      >
+        <span className="photo-upload-pill" style={{opacity:hovered?1:0}}>
+          {imgSrc?'⤢ Reposition or Change Photo':'📷 Upload Your Photo'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// Chess board hero background cells
+function HeroBoardCells({rows=4,cols=8}){
+  const cells=[];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) cells.push((r+c)%2!==0);
+  return(
+    <div className="hero-board">
+      {cells.map((d,i)=><div key={i} className={`hero-cell${d?' dark':''}`}/>)}
+    </div>
+  );
+}
+
+// ── Round Table SVG — pawns around a circular table ───────────────
+function TableSVG({seats,assignedCount,size=160}){
+  // Add 18px padding on each side so orbit seats are never clipped by SVG viewport
+  const pad=18;
+  const total=size+pad*2;
+  const cx=total/2,cy=total/2;
+  const tR=size*0.27,oR=size*0.36,sR=size*0.088;
+  return(
+    // overflow:visible on the SVG + extra declared size via total
+    <svg width={total} height={total} overflow="visible" style={{display:'block',margin:'0 auto'}}>
+      {/* Table circle */}
+      <circle cx={cx} cy={cy} r={tR} style={{fill:'var(--card)',stroke:'var(--primary)',strokeWidth:2}}/>
+      <text x={cx} y={cy+7} textAnchor="middle" style={{fill:'var(--primary)',fontSize:tR*0.85,fontFamily:'serif',opacity:.45}}>♟</text>
+      {/* Seat pawns around the table */}
+      {Array.from({length:seats},(_,i)=>{
+        const a=(i/seats)*Math.PI*2-Math.PI/2;
+        const x=cx+oR*Math.cos(a),y=cy+oR*Math.sin(a);
+        const filled=i<assignedCount;
+        return(
+          <g key={i}>
+            <circle cx={x} cy={y} r={sR}
+              style={{fill:filled?'var(--primary)':'var(--nb)',stroke:filled?'var(--pd)':'var(--border)',strokeWidth:1.5}}/>
+            <text x={x} y={y+sR*0.48} textAnchor="middle"
+              style={{fill:filled?'#fff':'var(--muted)',fontSize:sR*1.55,fontFamily:'serif',userSelect:'none',pointerEvents:'none'}}>♟</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+// ── Capacity Banner ─────────────────────────────────────────────────
+function CapacityBanner({data}){
+  const cap=Number(data.venueCapacity||0);
+  if(!cap)return null;
+  const conf=data.guests.reduce((s,g)=>g.rsvp==='Confirmed'?s+g.count:s,0);
+  const pend=data.guests.reduce((s,g)=>g.rsvp==='Pending'?s+g.count:s,0);
+  const left=cap-conf;
+  if(conf>cap) return(
+    <div className="cap-warn">⚠ Over capacity! <strong>{conf}</strong> confirmed / <strong>{cap}</strong> venue max — <strong>{conf-cap}</strong> over limit</div>
+  );
+  if(conf>=cap*0.85) return(
+    <div className="cap-near">⚠ Near capacity: <strong>{conf}/{cap}</strong> confirmed · {left} spot{left!==1?'s':''} left{pend>0?` · ${pend} still pending`:''}</div>
+  );
+  return(
+    <div className="cap-ok">♟ Venue capacity: <strong>{conf}/{cap}</strong> confirmed · {left} spot{left!==1?'s':''} available{pend>0?` · ${pend} pending`:''}</div>
+  );
+}
+
+// ── Onboarding Wizard ───────────────────────────────────────────────
+function OnboardingWizard({data,setData,onComplete}){
+  const [step,setStep]=useState(0);
+  const [f,setF]=useState({p1:data.partner1||'',p2:data.partner2||'',date:data.weddingDate||'',budget:data.totalBudget||35000,venue:data.venueName||'',cap:data.venueCapacity||120});
+  const fin=()=>{
+    setData(d=>({...d,partner1:f.p1,partner2:f.p2,weddingDate:f.date,totalBudget:Number(f.budget),venueName:f.venue,venueCapacity:Number(f.cap)}));
+    onComplete();
+  };
+  return(
+    <div className="ob-ov">
+      <div className="ob-box">
+        {step===0&&(
+          <div style={{textAlign:'center'}}>
+            <div style={{fontSize:52,letterSpacing:-3,marginBottom:14,lineHeight:1}}>♔♛♚♕</div>
+            <div className="ob-title">Welcome to Chess Wedding Planner</div>
+            <div className="ob-sub">Plan every move toward your perfect day. From budget to seating charts, we keep it all in one beautiful board.</div>
+            <button className="btn btn-p" style={{width:'100%',justifyContent:'center',fontSize:14,padding:'12px'}} onClick={()=>setStep(1)}>Begin Your Journey ♟</button>
+          </div>
+        )}
+        {step===1&&(
+          <div>
+            <div style={{fontSize:11,letterSpacing:'.14em',textTransform:'uppercase',color:'var(--gold)',marginBottom:16,fontFamily:"'Cinzel',serif"}}>Step 1 of 2 — The Players</div>
+            <div className="ob-title" style={{textAlign:'center',marginBottom:16}}>Who's Getting Married?</div>
+            <div className="fg"><label className="fl">Partner 1 Name</label><input className="fi" value={f.p1} placeholder="Victoria" onChange={e=>setF(x=>({...x,p1:e.target.value}))}/></div>
+            <div className="fg"><label className="fl">Partner 2 Name</label><input className="fi" value={f.p2} placeholder="Edmund" onChange={e=>setF(x=>({...x,p2:e.target.value}))}/></div>
+            <div className="row" style={{gap:8,marginTop:8}}>
+              <button className="btn btn-g" onClick={()=>setStep(0)}>Back</button>
+              <button className="btn btn-p" style={{flex:1,justifyContent:'center'}} onClick={()=>setStep(2)} disabled={!f.p1||!f.p2}>Next ›</button>
+            </div>
+          </div>
+        )}
+        {step===2&&(
+          <div>
+            <div style={{fontSize:11,letterSpacing:'.14em',textTransform:'uppercase',color:'var(--gold)',marginBottom:16,fontFamily:"'Cinzel',serif"}}>Step 2 of 2 — The Board</div>
+            <div className="ob-title" style={{textAlign:'center',marginBottom:16}}>Wedding Details</div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Wedding Date</label><input className="fi" type="date" value={f.date} onChange={e=>setF(x=>({...x,date:e.target.value}))}/></div>
+              <div className="fg"><label className="fl">Total Budget ($)</label><input className="fi" type="number" value={f.budget} onChange={e=>setF(x=>({...x,budget:e.target.value}))}/></div>
+            </div>
+            <div className="fg"><label className="fl">Venue Name</label><input className="fi" value={f.venue} placeholder="The Grand Ballroom" onChange={e=>setF(x=>({...x,venue:e.target.value}))}/></div>
+            <div className="fg"><label className="fl">Venue Guest Capacity</label><input className="fi" type="number" value={f.cap} placeholder="150" onChange={e=>setF(x=>({...x,cap:e.target.value}))}/></div>
+            <div className="row" style={{gap:8,marginTop:8}}>
+              <button className="btn btn-g" onClick={()=>setStep(1)}>Back</button>
+              <button className="btn btn-p" style={{flex:1,justifyContent:'center'}} onClick={fin}>Begin Planning ♔</button>
+            </div>
+          </div>
+        )}
+        <div className="ob-dots">
+          {[0,1,2].map(i=><div key={i} className={`ob-dot ${step===i?'on':''}`}/>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Dashboard({data,theme,setData}){
+  const d=days(data.weddingDate);
+  const spent=data.expenses.reduce((s,e)=>s+e.amount,0);
+  const paid=data.expenses.filter(e=>e.paid).reduce((s,e)=>s+e.amount,0);
+  const outstanding=spent-paid;
+  const rem=data.totalBudget-spent;
+  const pct=Math.round(spent/data.totalBudget*100);
+
+  const catTot={};
+  data.expenses.forEach(e=>{catTot[e.cat]=(catTot[e.cat]||0)+e.amount;});
+  const topCats=Object.keys(catTot).sort((a,b)=>catTot[b]-catTot[a]).slice(0,7);
+  const CC=CHART_COLORS[theme]||CHART_COLORS.gold;
+
+  const conf=data.guests.reduce((s,g)=>g.rsvp==='Confirmed'?s+g.count:s,0);
+  const pend=data.guests.reduce((s,g)=>g.rsvp==='Pending'?s+g.count:s,0);
+  const decl=data.guests.reduce((s,g)=>g.rsvp==='Declined'?s+g.count:s,0);
+  const tot=conf+pend+decl;
+
+  const upcoming=data.tasks.filter(t=>t.status!=='Done').sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,5);
+  const booked=data.vendors.filter(v=>v.status==='Booked'||v.status==='Paid').length;
+
+  useEffect(()=>{
+    const eq=()=>{
+      document.querySelectorAll('.cg').forEach(row=>{
+        const cards=[...row.children];
+        cards.forEach(c=>{c.style.minHeight='';});
+        const maxH=Math.max(...cards.map(c=>c.offsetHeight));
+        if(maxH>0) cards.forEach(c=>{c.style.minHeight=maxH+'px';});
+      });
+    };
+    const t=setTimeout(eq,150);
+    window.addEventListener('resize',eq);
+    return()=>{clearTimeout(t);window.removeEventListener('resize',eq);};
+  });
+
+  const [editNames,setEditNames]=useState(false);
+  const [nf,setNf]=useState({p1:data.partner1,p2:data.partner2});
+  const saveNames=()=>{setData(d=>({...d,partner1:nf.p1,partner2:nf.p2}));setEditNames(false);};
+
+
+  return(
+    <div className="fin">
+      {/* Hero */}
+      <div className="hero" style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+        <HeroBoardCells/>
+        <div style={{position:'relative',zIndex:1}}>
+          {editNames?(
+            <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}>
+              <input value={nf.p1} onChange={e=>setNf(f=>({...f,p1:e.target.value}))}
+                style={{background:'rgba(255,255,255,.18)',border:'1px solid rgba(255,255,255,.4)',borderRadius:6,padding:'4px 10px',color:'#fff',fontSize:14,width:110,fontFamily:"'Cinzel',serif"}}/>
+              <span style={{color:'rgba(255,255,255,.7)',fontSize:18}}>♛</span>
+              <input value={nf.p2} onChange={e=>setNf(f=>({...f,p2:e.target.value}))}
+                style={{background:'rgba(255,255,255,.18)',border:'1px solid rgba(255,255,255,.4)',borderRadius:6,padding:'4px 10px',color:'#fff',fontSize:14,width:110,fontFamily:"'Cinzel',serif"}}/>
+              <button onClick={saveNames} style={{background:'rgba(255,255,255,.25)',border:'none',borderRadius:6,padding:'4px 10px',color:'#fff',cursor:'pointer',fontSize:13,fontWeight:700}}>✓</button>
+              <button onClick={()=>setEditNames(false)} style={{background:'none',border:'1px solid rgba(255,255,255,.35)',borderRadius:6,padding:'4px 8px',color:'rgba(255,255,255,.6)',cursor:'pointer',fontSize:13}}>✕</button>
+            </div>
+          ):(
+            <div className="hero-names" style={{cursor:'pointer',display:'flex',alignItems:'center',gap:10}} onClick={()=>{setNf({p1:data.partner1,p2:data.partner2});setEditNames(true);}}>
+              ♔ {data.partner1} &amp; {data.partner2} ♛
+              <span style={{fontSize:10,opacity:.5,fontFamily:'Inter,sans-serif'}}>✏️</span>
+            </div>
+          )}
+          <div className="hero-days">{d>0?d:0}</div>
+          <div className="hero-lbl">Moves Until Forever</div>
+          <div className="hero-date">♟ {new Date(data.weddingDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+        </div>
+        <div className="hero-pct" style={{position:'relative',zIndex:1}}>
+          <div className="hero-pct-l">Budget Used</div>
+          <div className="hero-pct-n">{pct}%</div>
+          <div className="hero-pct-s">{$(spent)} of {$(data.totalBudget)}</div>
+        </div>
+        <div className="hero-pieces">♜♞♝♛♚♝♞♜</div>
+      </div>
+
+      {/* Capacity banner */}
+      <CapacityBanner data={data}/>
+      {/* Stats */}
+      <div className="sg">
+        {[
+          {lbl:'Total Budget',val:$(data.totalBudget),sub:'Your full wedding budget',p:'♔'},
+          {lbl:'Total Committed',val:$(spent),sub:`${$(Math.abs(rem))} ${rem>=0?'remaining':'over budget'}`,sub_col:rem<0?'#C07070':'var(--muted)',p:'♕'},
+          {lbl:'Amount Paid',val:$(paid),col:'var(--gold)',sub:`${spent?Math.round(paid/spent*100):0}% of committed`,p:'♖'},
+          {lbl:'Outstanding',val:$(outstanding),col:'#C8A840',sub:'Still owed to vendors',p:'♗'},
+        ].map((s,i)=>(
+          <div key={i} className="sc" style={{borderLeftColor:'var(--gold)'}}>
+            <div style={{position:'absolute',top:10,right:12,fontSize:32,opacity:.08,fontFamily:'serif'}}>{s.p}</div>
+            <div className="sc-lbl">{s.lbl}</div>
+            <div className="sc-val" style={s.col?{color:s.col}:{}}>{s.val}</div>
+            <div className="sc-sub" style={s.sub_col?{color:s.sub_col}:{}}>{s.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Charts */}
+      <div className="cg">
+        <div className="card">
+          <div className="ct">♕ Spending by Category</div>
+          <div className="row" style={{alignItems:'flex-start',gap:16}}>
+            <Donut data={topCats.map(k=>catTot[k])} labels={topCats} colors={CC} center={$(spent)} sub="spent"/>
+            <div className="legend">
+              {topCats.map((k,i)=>(
+                <div key={k} className="legend-row">
+                  <div className="ldot" style={{background:CC[i]}}/>
+                  <div style={{flex:1,fontSize:12}}>{k}</div>
+                  <div style={{fontWeight:600,fontSize:12}}>{$(catTot[k])}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="card">
+          <div className="ct">♟ Guest RSVP Overview</div>
+          <div className="row" style={{alignItems:'flex-start',gap:16}}>
+            <Donut data={[conf,pend,decl]} labels={['Confirmed','Pending','Declined']} colors={[CC[0],CC[2],CC[4]]} center={tot} sub="invited"/>
+            <div style={{flex:1}}>
+              {[{l:'Confirmed',v:conf,c:CC[0]},{l:'Pending',v:pend,c:CC[2]},{l:'Declined',v:decl,c:CC[4]}].map(r=>(
+                <div key={r.l} style={{marginBottom:13}}>
+                  <div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}>
+                    <div className="row" style={{gap:6,fontSize:13}}>
+                      <div style={{width:8,height:8,background:r.c,transform:'rotate(45deg)'}}/>
+                      {r.l}
+                    </div>
+                    <strong style={{fontSize:13}}>{r.v}</strong>
+                  </div>
+                  <div className="ptrack">
+                    <div className="pfill" style={{width:`${tot?r.v/tot*100:0}%`,background:r.c}}/>
+                  </div>
+                </div>
+              ))}
+              <div style={{fontSize:11,color:'var(--muted)',paddingTop:8,borderTop:'1px solid var(--border)'}}>
+                Cost per guest: <strong style={{color:'var(--text)'}}>{conf?$(Math.round(spent/conf)):'-'}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Photo slots */}
+      <div className="photo-wrap" style={{marginBottom:20}}>
+        <PhotoPanel photoKey="hero1" data={data} setData={setData} label="The Opening Move ♔"/>
+        <PhotoPanel photoKey="hero2" data={data} setData={setData} label="Checkmate Forever ♛"/>
+      </div>
+
+      {/* Upcoming tasks + vendor summary */}
+      <div className="cg">
+        <div className="card">
+          <div className="ct">♘ Next Moves</div>
+          {upcoming.map(t=>(
+            <div key={t.id} style={{display:'flex',gap:10,alignItems:'flex-start',marginBottom:13}}>
+              <div style={{width:8,height:8,background:t.priority==='High'?'var(--gold)':'var(--muted)',transform:'rotate(45deg)',flexShrink:0,marginTop:5}}/>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,color:'var(--text)',fontWeight:500}}>{t.task}</div>
+                <div style={{fontSize:11,color:'var(--muted)',marginTop:2}}>Due {new Date(t.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})} · {t.who}</div>
+              </div>
+              <span className={`badge ${t.priority==='High'?'by':'bb'}`}>{t.priority}</span>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <div className="ct">♖ Board Positions</div>
+          {[
+            {lbl:'Vendors Booked',val:booked,tot:data.vendors.length,icon:'♜'},
+            {lbl:'Tasks Complete',val:data.tasks.filter(t=>t.status==='Done').length,tot:data.tasks.length,icon:'♟'},
+            {lbl:'Guests Confirmed',val:conf,tot:tot,icon:'♝'},
+            {lbl:'Budget Allocated',val:pct,tot:100,icon:'♞',pct:true},
+          ].map(r=>(
+            <div key={r.lbl} className="prow">
+              <div className="phd">
+                <span className="plbl">{r.icon} {r.lbl}</span>
+                <span className="pamt">{r.pct?`${r.val}%`:`${r.val}/${r.tot}`}</span>
+              </div>
+              <div className="ptrack">
+                <div className="pfill" style={{width:`${r.pct?r.val:Math.round(r.val/r.tot*100)}%`,background:'var(--gold)'}}/>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Vendors({data,setData}){
+  const [show,setShow]=useState(false);
+  const [edit,setEdit]=useState(null);
+  const blank={cat:'Venue',name:'',contact:'',email:'',phone:'',contracted:0,paid:0,status:'Pending',notes:''};
+  const [form,setForm]=useState(blank);
+  const open=(v=null)=>{setEdit(v);setForm(v?{...v}:blank);setShow(true);};
+  const save=()=>{
+    if(!form.name.trim())return;
+    setData(d=>({...d,vendors:edit?d.vendors.map(v=>v.id===edit.id?{...form,id:edit.id}:v):[...d.vendors,{...form,id:uid()}]}));
+    setShow(false);
+  };
+  const del=(id)=>setData(d=>({...d,vendors:d.vendors.filter(v=>v.id!==id)}));
+  const cats=[...new Set(data.vendors.map(v=>v.cat))];
+
+  return(
+    <div className="fin">
+      <div className="row" style={{marginBottom:22}}>
+        <div>
+          <div className="pey">Wedding Roster</div>
+          <div className="pt" style={{marginBottom:0}}>♖ Vendor Board</div>
+        </div>
+        <div className="spacer"/>
+        <button className="btn btn-p" onClick={()=>open()}>+ Add Piece</button>
+      </div>
+      <div className="sg3">
+        {[
+          {lbl:'Total Contracted',val:$(data.vendors.reduce((s,v)=>s+Number(v.contracted||0),0)),icon:'♜'},
+          {lbl:'Total Paid',val:$(data.vendors.reduce((s,v)=>s+Number(v.paid||0),0)),icon:'♝'},
+          {lbl:'Outstanding',val:$(data.vendors.reduce((s,v)=>s+(Number(v.contracted||0)-Number(v.paid||0)),0)),icon:'♞'},
+        ].map((s,i)=>(
+          <div key={i} className="sc" style={{borderLeftColor:'var(--gold)'}}>
+            <div style={{position:'absolute',top:10,right:12,fontSize:32,opacity:.08,fontFamily:'serif'}}>{s.icon}</div>
+            <div className="sc-lbl">{s.lbl}</div>
+            <div className="sc-val">{s.val}</div>
+          </div>
+        ))}
+      </div>
+      <div className="vgrid">
+        {data.vendors.map(v=>(
+          <div key={v.id} className="vcard">
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+              <div>
+                <div className="vcat">{PIECES[v.cat]||'♟'} {v.cat}</div>
+                <div className="vname">{v.name}</div>
+              </div>
+              <span className={`badge ${v.status==='Paid'?'bg':v.status==='Booked'?'bb':'by'}`}>{v.status}</span>
+            </div>
+            {v.contact&&<div className="vinfo">👤 {v.contact}</div>}
+            {v.email&&<div className="vinfo">✉ {v.email}</div>}
+            {v.phone&&<div className="vinfo">📞 {v.phone}</div>}
+            {v.notes&&<div className="vnote">{v.notes}</div>}
+            <div className="vamts">
+              <div className="vamt"><div className="vamt-l">Contracted</div><div className="vamt-v">{$(v.contracted)}</div></div>
+              <div className="vamt"><div className="vamt-l">Paid</div><div className="vamt-v" style={{color:'var(--gold)'}}>{$(v.paid)}</div></div>
+              <div className="vamt"><div className="vamt-l">Remaining</div><div className="vamt-v">{$(Number(v.contracted)-Number(v.paid))}</div></div>
+            </div>
+            <div className="row" style={{marginTop:12,gap:8}}>
+              <button className="btn btn-g btn-sm" onClick={()=>open(v)}>Edit</button>
+              <button className="btn btn-fs btn-sm" onClick={()=>del(v.id)}>Remove</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {show&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShow(false);}}>
+          <div className="modal">
+            <div className="mtitle">{edit?'Edit Vendor':'♟ Add Vendor'}</div>
+            <div className="fg"><label className="fl">Category</label>
+              <select className="fi" value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))}>
+                {['Venue','Photography','Catering','Florals','Music / DJ','Hair & Makeup','Cake','Officiant','Videography','Invitations','Attire','Transportation','Miscellaneous'].map(c=><option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className="fg"><label className="fl">Vendor Name</label><input className="fi" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Contact</label><input className="fi" value={form.contact} onChange={e=>setForm(f=>({...f,contact:e.target.value}))}/></div>
+              <div className="fg"><label className="fl">Phone</label><input className="fi" value={form.phone} onChange={e=>setForm(f=>({...f,phone:e.target.value}))}/></div>
+            </div>
+            <div className="fg"><label className="fl">Email</label><input className="fi" value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))}/></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Contracted ($)</label><input className="fi" type="number" value={form.contracted} onChange={e=>setForm(f=>({...f,contracted:e.target.value}))}/></div>
+              <div className="fg"><label className="fl">Paid ($)</label><input className="fi" type="number" value={form.paid} onChange={e=>setForm(f=>({...f,paid:e.target.value}))}/></div>
+            </div>
+            <div className="fg"><label className="fl">Status</label>
+              <select className="fi" value={form.status} onChange={e=>setForm(f=>({...f,status:e.target.value}))}>
+                {['Pending','Booked','Paid','Cancelled'].map(s=><option key={s}>{s}</option>)}
+              </select>
+            </div>
+            <div className="fg"><label className="fl">Notes</label><textarea className="fi" rows={3} value={form.notes} onChange={e=>setForm(f=>({...f,notes:e.target.value}))}/></div>
+            <div className="row" style={{gap:8,marginTop:4}}>
+              <button className="btn btn-p" onClick={save}>Save</button>
+              <button className="btn btn-g" onClick={()=>setShow(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Budget({data,setData,theme}){
+  const CC=CHART_COLORS[theme]||CHART_COLORS.gold;
+  const catTot={};
+  data.expenses.forEach(e=>{catTot[e.cat]=(catTot[e.cat]||0)+e.amount;});
+  const cats=Object.keys(data.budgets);
+  const spent=data.expenses.reduce((s,e)=>s+e.amount,0);
+  const paid=data.expenses.filter(e=>e.paid).reduce((s,e)=>s+e.amount,0);
+  const rem=data.totalBudget-spent;
+
+  const [showExp,setShowExp]=useState(false);
+  const [editExp,setEditExp]=useState(null);
+  const blankE={cat:'Venue',desc:'',amount:0,date:new Date().toISOString().slice(0,10),vendor:'',paid:false};
+  const [formE,setFormE]=useState(blankE);
+  const openExp=(e=null)=>{setEditExp(e);setFormE(e?{...e}:blankE);setShowExp(true);};
+  const saveExp=()=>{
+    if(!formE.desc.trim())return;
+    setData(d=>({...d,expenses:editExp?d.expenses.map(e=>e.id===editExp.id?{...formE,id:editExp.id,amount:Number(formE.amount)}:e):[...d.expenses,{...formE,id:uid(),amount:Number(formE.amount)}]}));
+    setShowExp(false);
+  };
+  const delExp=(id)=>setData(d=>({...d,expenses:d.expenses.filter(e=>e.id!==id)}));
+
+  return(
+    <div className="fin">
+      <div className="row" style={{marginBottom:22}}>
+        <div>
+          <div className="pey">Financial Overview</div>
+          <div className="pt" style={{marginBottom:0}}>♕ Budget Board</div>
+        </div>
+        <div className="spacer"/>
+        <div className="row" style={{gap:8}}>
+          <input type="number" className="fi" style={{width:140}} value={data.totalBudget}
+            onChange={e=>setData(d=>({...d,totalBudget:Number(e.target.value)}))} placeholder="Total budget"/>
+          <button className="btn btn-p" onClick={()=>openExp()}>+ Add Expense</button>
+        </div>
+      </div>
+      <div className="sg">
+        {[
+          {lbl:'Total Budget',val:$(data.totalBudget),icon:'♔'},
+          {lbl:'Committed',val:$(spent),sub:`${$(Math.abs(rem))} ${rem>=0?'left':'over'}`,icon:'♕'},
+          {lbl:'Paid',val:$(paid),col:'var(--gold)',icon:'♖'},
+          {lbl:'Outstanding',val:$(spent-paid),col:'#C8A840',icon:'♗'},
+        ].map((s,i)=>(
+          <div key={i} className="sc" style={{borderLeftColor:'var(--gold)'}}>
+            <div style={{position:'absolute',top:10,right:12,fontSize:32,opacity:.08,fontFamily:'serif'}}>{s.icon}</div>
+            <div className="sc-lbl">{s.lbl}</div>
+            <div className="sc-val" style={s.col?{color:s.col}:{}}>{s.val}</div>
+            {s.sub&&<div className="sc-sub">{s.sub}</div>}
+          </div>
+        ))}
+      </div>
+      {/* Bar chart */}
+      <div className="card" style={{marginBottom:20}}>
+        <div className="ct">♟ Budget vs. Actual by Category</div>
+        <div style={{height:220}}><BarC cats={cats} budgets={cats.map(c=>data.budgets[c]||0)} actuals={cats.map(c=>catTot[c]||0)} theme={theme}/></div>
+      </div>
+      {/* Category progress */}
+      <div className="card" style={{marginBottom:20}}>
+        <div className="ct">♜ Category Breakdown</div>
+        {cats.map(c=>{
+          const a=catTot[c]||0,b=data.budgets[c]||0,pct=b?Math.min(Math.round(a/b*100),100):0;
+          return(
+            <div key={c} className="prow">
+              <div className="phd">
+                <span className="plbl">{PIECES[c]||'♟'} {c}</span>
+                <span className="pamt">{$(a)} / {$(b)}</span>
+              </div>
+              <div className="ptrack">
+                <div className="pfill" style={{width:`${pct}%`,background:a>b?'#C07070':'var(--gold)'}}/>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {/* Expenses table */}
+      <div className="card">
+        <div className="row" style={{marginBottom:14}}>
+          <div className="ct" style={{marginBottom:0}}>♞ Expense Ledger</div>
+          <div className="spacer"/>
+          <button className="btn btn-g btn-sm" onClick={()=>openExp()}>+ Add</button>
+        </div>
+        <div className="tw">
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Vendor</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {data.expenses.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(e=>(
+                <tr key={e.id}>
+                  <td style={{color:'var(--muted)'}}>{new Date(e.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td>
+                  <td>{e.desc}</td>
+                  <td><span className="tag">{PIECES[e.cat]||'♟'} {e.cat}</span></td>
+                  <td style={{color:'var(--muted)'}}>{e.vendor}</td>
+                  <td style={{fontWeight:600}}>{$(e.amount)}</td>
+                  <td><span className={`badge ${e.paid?'bg':'by'}`}>{e.paid?'Paid':'Pending'}</span></td>
+                  <td>
+                    <div className="row" style={{gap:6}}>
+                      <button className="btn btn-g btn-sm" onClick={()=>openExp(e)}>Edit</button>
+                      <button className="btn btn-fs btn-sm" onClick={()=>delExp(e.id)}>✕</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {showExp&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShowExp(false);}}>
+          <div className="modal">
+            <div className="mtitle">{editExp?'Edit Expense':'♟ Add Expense'}</div>
+            <div className="fg"><label className="fl">Category</label>
+              <select className="fi" value={formE.cat} onChange={e=>setFormE(f=>({...f,cat:e.target.value}))}>
+                {Object.keys(data.budgets).map(c=><option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className="fg"><label className="fl">Description</label><input className="fi" value={formE.desc} onChange={e=>setFormE(f=>({...f,desc:e.target.value}))}/></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Amount ($)</label><input className="fi" type="number" value={formE.amount} onChange={e=>setFormE(f=>({...f,amount:e.target.value}))}/></div>
+              <div className="fg"><label className="fl">Date</label><input className="fi" type="date" value={formE.date} onChange={e=>setFormE(f=>({...f,date:e.target.value}))}/></div>
+            </div>
+            <div className="fg"><label className="fl">Vendor</label><input className="fi" value={formE.vendor} onChange={e=>setFormE(f=>({...f,vendor:e.target.value}))}/></div>
+            <div className="fg">
+              <label style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer'}}>
+                <div className={`cb ${formE.paid?'on':''}`} onClick={()=>setFormE(f=>({...f,paid:!f.paid}))}>
+                  {formE.paid&&<span style={{color:'#fff',fontSize:11}}>✓</span>}
+                </div>
+                <span style={{fontSize:13,color:'var(--text)'}}>Marked as Paid</span>
+              </label>
+            </div>
+            <div className="row" style={{gap:8,marginTop:4}}>
+              <button className="btn btn-p" onClick={saveExp}>Save</button>
+              <button className="btn btn-g" onClick={()=>setShowExp(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Guests({data,setData}){
+  const [show,setShow]=useState(false);
+  const [edit,setEdit]=useState(null);
+  const blank={name:'',count:1,rsvp:'Pending',dietary:'None',table:0,side:'Both',notes:''};
+  const [form,setForm]=useState(blank);
+  const [filter,setFilter]=useState('All');
+  const open=(g=null)=>{setEdit(g);setForm(g?{...g}:blank);setShow(true);};
+  const save=()=>{
+    if(!form.name.trim())return;
+    setData(d=>({...d,guests:edit?d.guests.map(g=>g.id===edit.id?{...form,id:edit.id,count:Number(form.count),table:Number(form.table)}:g):[...d.guests,{...form,id:uid(),count:Number(form.count),table:Number(form.table)}]}));
+    setShow(false);
+  };
+  const del=(id)=>setData(d=>({...d,guests:d.guests.filter(g=>g.id!==id)}));
+
+  const conf=data.guests.reduce((s,g)=>g.rsvp==='Confirmed'?s+g.count:s,0);
+  const pend=data.guests.reduce((s,g)=>g.rsvp==='Pending'?s+g.count:s,0);
+  const decl=data.guests.reduce((s,g)=>g.rsvp==='Declined'?s+g.count:s,0);
+
+  const filtered=filter==='All'?data.guests:data.guests.filter(g=>g.rsvp===filter);
+
+  return(
+    <div className="fin">
+      <div className="row" style={{marginBottom:22}}>
+        <div>
+          <div className="pey">Guest Registry</div>
+          <div className="pt" style={{marginBottom:0}}>♗ Guest Board</div>
+        </div>
+        <div className="spacer"/>
+        <div className="row" style={{gap:8}}>
+          {['All','Confirmed','Pending','Declined'].map(f=>(
+            <button key={f} className={`btn btn-sm ${filter===f?'btn-p':'btn-g'}`} onClick={()=>setFilter(f)}>{f}</button>
+          ))}
+          <button className="btn btn-p btn-sm" onClick={()=>open()}>+ Add Guest</button>
+        </div>
+      </div>
+      <CapacityBanner data={data}/>
+      <div className="sg">
+        {[
+          {lbl:'Total Invited',val:conf+pend+decl,icon:'♟'},
+          {lbl:'Confirmed',val:conf,col:'var(--gold)',icon:'♙'},
+          {lbl:'Pending',val:pend,icon:'♘'},
+          {lbl:'Declined',val:decl,icon:'♗'},
+        ].map((s,i)=>(
+          <div key={i} className="sc" style={{borderLeftColor:'var(--gold)'}}>
+            <div style={{position:'absolute',top:10,right:12,fontSize:32,opacity:.08,fontFamily:'serif'}}>{s.icon}</div>
+            <div className="sc-lbl">{s.lbl}</div>
+            <div className="sc-val" style={s.col?{color:s.col}:{}}>{s.val}</div>
+          </div>
+        ))}
+      </div>
+      <div className="card">
+        <div className="tw">
+          <table>
+            <thead><tr><th>Name</th><th>Count</th><th>RSVP</th><th>Dietary</th><th>Table</th><th>Side</th><th>Notes</th><th></th></tr></thead>
+            <tbody>
+              {filtered.map(g=>(
+                <tr key={g.id}>
+                  <td style={{fontWeight:500}}>♟ {g.name}</td>
+                  <td>{g.count}</td>
+                  <td><span className={`badge ${g.rsvp==='Confirmed'?'bg':g.rsvp==='Pending'?'by':'br'}`}>{g.rsvp}</span></td>
+                  <td style={{color:'var(--muted)'}}>{g.dietary}</td>
+                  <td>{g.table?(data.seating?.tables?.find(t=>String(t.id)===String(g.table))?.name||'Assigned'):'-'}</td>
+                  <td><span className="tag">{g.side}</span></td>
+                  <td style={{color:'var(--muted)',fontSize:12}}>{g.notes}</td>
+                  <td>
+                    <div className="row" style={{gap:6}}>
+                      <button className="btn btn-g btn-sm" onClick={()=>open(g)}>Edit</button>
+                      <button className="btn btn-fs btn-sm" onClick={()=>del(g.id)}>✕</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {show&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShow(false);}}>
+          <div className="modal">
+            <div className="mtitle">{edit?'Edit Guest':'♟ Add Guest'}</div>
+            <div className="fg"><label className="fl">Name / Group</label><input className="fi" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Count</label><input className="fi" type="number" min="1" value={form.count} onChange={e=>setForm(f=>({...f,count:e.target.value}))}/></div>
+              <div className="fg"><label className="fl">Table #</label><input className="fi" type="number" min="0" value={form.table} onChange={e=>setForm(f=>({...f,table:e.target.value}))}/></div>
+            </div>
+            <div className="fr">
+              <div className="fg"><label className="fl">RSVP</label>
+                <select className="fi" value={form.rsvp} onChange={e=>setForm(f=>({...f,rsvp:e.target.value}))}>
+                  {['Confirmed','Pending','Declined'].map(s=><option key={s}>{s}</option>)}
+                </select>
+              </div>
+              <div className="fg"><label className="fl">Side</label>
+                <select className="fi" value={form.side} onChange={e=>setForm(f=>({...f,side:e.target.value}))}>
+                  {['Bride','Groom','Both'].map(s=><option key={s}>{s}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="fg"><label className="fl">Dietary Needs</label><input className="fi" value={form.dietary} onChange={e=>setForm(f=>({...f,dietary:e.target.value}))}/></div>
+            <div className="fg"><label className="fl">Notes</label><input className="fi" value={form.notes} onChange={e=>setForm(f=>({...f,notes:e.target.value}))}/></div>
+            <div className="row" style={{gap:8,marginTop:4}}>
+              <button className="btn btn-p" onClick={save}>Save</button>
+              <button className="btn btn-g" onClick={()=>setShow(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Tasks({data,setData}){
+  const [show,setShow]=useState(false);
+  const [edit,setEdit]=useState(null);
+  const blank={task:'',cat:'Ceremony',priority:'Medium',status:'Not Started',due:'',who:''};
+  const [form,setForm]=useState(blank);
+  const [filter,setFilter]=useState('All');
+  const open=(t=null)=>{setEdit(t);setForm(t?{...t}:blank);setShow(true);};
+  const save=()=>{
+    if(!form.task.trim())return;
+    setData(d=>({...d,tasks:edit?d.tasks.map(t=>t.id===edit.id?{...form,id:edit.id}:t):[...d.tasks,{...form,id:uid()}]}));
+    setShow(false);
+  };
+  const del=(id)=>setData(d=>({...d,tasks:d.tasks.filter(t=>t.id!==id)}));
+  const toggle=(id)=>setData(d=>({...d,tasks:d.tasks.map(t=>t.id===id?{...t,status:t.status==='Done'?'Not Started':'Done'}:t)}));
+
+  const filtered=filter==='All'?data.tasks:data.tasks.filter(t=>t.status===filter);
+
+  return(
+    <div className="fin">
+      <div className="row" style={{marginBottom:22}}>
+        <div>
+          <div className="pey">Planning Moves</div>
+          <div className="pt" style={{marginBottom:0}}>♘ Task Board</div>
+        </div>
+        <div className="spacer"/>
+        <div className="row" style={{gap:8}}>
+          {['All','Not Started','In Progress','Done'].map(f=>(
+            <button key={f} className={`btn btn-sm ${filter===f?'btn-p':'btn-g'}`} onClick={()=>setFilter(f)}>{f}</button>
+          ))}
+          <button className="btn btn-p btn-sm" onClick={()=>open()}>+ Add Task</button>
+        </div>
+      </div>
+      <div className="sg3">
+        {[
+          {lbl:'Completed',val:data.tasks.filter(t=>t.status==='Done').length,tot:data.tasks.length,icon:'♙'},
+          {lbl:'In Progress',val:data.tasks.filter(t=>t.status==='In Progress').length,icon:'♘'},
+          {lbl:'Not Started',val:data.tasks.filter(t=>t.status==='Not Started').length,icon:'♗'},
+        ].map((s,i)=>(
+          <div key={i} className="sc" style={{borderLeftColor:'var(--gold)'}}>
+            <div style={{position:'absolute',top:10,right:12,fontSize:32,opacity:.08,fontFamily:'serif'}}>{s.icon}</div>
+            <div className="sc-lbl">{s.lbl}</div>
+            <div className="sc-val">{s.val}{s.tot&&<span style={{fontSize:14,fontWeight:400,color:'var(--muted)'}}> / {s.tot}</span>}</div>
+          </div>
+        ))}
+      </div>
+      <div className="card">
+        <div className="tw">
+          <table>
+            <thead><tr><th></th><th>Task</th><th>Category</th><th>Priority</th><th>Status</th><th>Due</th><th>Who</th><th></th></tr></thead>
+            <tbody>
+              {filtered.sort((a,b)=>new Date(a.due)-new Date(b.due)).map(t=>(
+                <tr key={t.id} style={{opacity:t.status==='Done'?.55:1}}>
+                  <td>
+                    <div className={`cb ${t.status==='Done'?'on':''}`} onClick={()=>toggle(t.id)}>
+                      {t.status==='Done'&&<span style={{color:'#fff',fontSize:11,fontWeight:700}}>♟</span>}
+                    </div>
+                  </td>
+                  <td style={{fontWeight:500,textDecoration:t.status==='Done'?'line-through':'none'}}>{t.task}</td>
+                  <td><span className="tag">{t.cat}</span></td>
+                  <td><span className={`badge ${t.priority==='High'?'by':t.priority==='Medium'?'bb':'bg'}`}>{t.priority}</span></td>
+                  <td><span className={`badge ${t.status==='Done'?'bg':t.status==='In Progress'?'bp':'br'}`}>{t.status}</span></td>
+                  <td style={{color:'var(--muted)',fontSize:12}}>{t.due?new Date(t.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'-'}</td>
+                  <td style={{color:'var(--muted)',fontSize:12}}>{t.who}</td>
+                  <td>
+                    <div className="row" style={{gap:6}}>
+                      <button className="btn btn-g btn-sm" onClick={()=>open(t)}>Edit</button>
+                      <button className="btn btn-fs btn-sm" onClick={()=>del(t.id)}>✕</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {show&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShow(false);}}>
+          <div className="modal">
+            <div className="mtitle">{edit?'Edit Task':'♟ Add Task'}</div>
+            <div className="fg"><label className="fl">Task</label><input className="fi" value={form.task} onChange={e=>setForm(f=>({...f,task:e.target.value}))}/></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Category</label><input className="fi" value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))}/></div>
+              <div className="fg"><label className="fl">Who</label><input className="fi" value={form.who} onChange={e=>setForm(f=>({...f,who:e.target.value}))}/></div>
+            </div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Priority</label>
+                <select className="fi" value={form.priority} onChange={e=>setForm(f=>({...f,priority:e.target.value}))}>
+                  {['High','Medium','Low'].map(p=><option key={p}>{p}</option>)}
+                </select>
+              </div>
+              <div className="fg"><label className="fl">Status</label>
+                <select className="fi" value={form.status} onChange={e=>setForm(f=>({...f,status:e.target.value}))}>
+                  {['Not Started','In Progress','Done'].map(s=><option key={s}>{s}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="fg"><label className="fl">Due Date</label><input className="fi" type="date" value={form.due} onChange={e=>setForm(f=>({...f,due:e.target.value}))}/></div>
+            <div className="row" style={{gap:8,marginTop:4}}>
+              <button className="btn btn-p" onClick={save}>Save</button>
+              <button className="btn btn-g" onClick={()=>setShow(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Timeline({data,setData}){
+  const [show,setShow]=useState(false);
+  const [edit,setEdit]=useState(null);
+  const blank={time:'',evt:'',who:'',cat:'Ceremony'};
+  const [form,setForm]=useState(blank);
+  const open=(t=null)=>{setEdit(t);setForm(t?{...t}:blank);setShow(true);};
+  const save=()=>{
+    if(!form.evt.trim())return;
+    setData(d=>({...d,timeline:edit?d.timeline.map(t=>t.id===edit.id?{...form,id:edit.id}:t):[...d.timeline,{...form,id:uid()}]}));
+    setShow(false);
+  };
+  const del=(id)=>setData(d=>({...d,timeline:d.timeline.filter(t=>t.id!==id)}));
+  const catColors={'Beauty':'var(--gold)','Photo':'#7AACC0','Attire':'#A07ACC','Ceremony':'#D4AF37','Reception':'#6A8A6A','Catering':'#C07040','Music':'#4A7ACC','Venue':'var(--muted)'};
+
+  return(
+    <div className="fin">
+      <div className="row" style={{marginBottom:22}}>
+        <div>
+          <div className="pey">Day of Ceremony</div>
+          <div className="pt" style={{marginBottom:0}}>♙ Day Timeline</div>
+        </div>
+        <div className="spacer"/>
+        <button className="btn btn-p" onClick={()=>open()}>+ Add Event</button>
+      </div>
+      <div className="card">
+        {data.timeline.sort((a,b)=>a.time.localeCompare(b.time)).map((t,i,arr)=>(
+          <div key={t.id} className="tl-item">
+            {i<arr.length-1&&<div className="tl-line"/>}
+            <div className="tl-dot" style={{background:catColors[t.cat]||'var(--gold)'}}/>
+            <div style={{flex:1}}>
+              <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:10}}>
+                <div>
+                  <div className="tl-time">{t.time}</div>
+                  <div className="tl-evt">{t.evt}</div>
+                  <div className="tl-meta">{t.who} · <span className="tag" style={{fontSize:10}}>{t.cat}</span></div>
+                </div>
+                <div className="row" style={{gap:6,flexShrink:0}}>
+                  <button className="btn btn-g btn-sm" onClick={()=>open(t)}>Edit</button>
+                  <button className="btn btn-fs btn-sm" onClick={()=>del(t.id)}>✕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      {show&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShow(false);}}>
+          <div className="modal">
+            <div className="mtitle">{edit?'Edit Event':'♟ Add Event'}</div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Time</label><input className="fi" value={form.time} placeholder="1:00 PM" onChange={e=>setForm(f=>({...f,time:e.target.value}))}/></div>
+              <div className="fg"><label className="fl">Category</label>
+                <select className="fi" value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))}>
+                  {['Beauty','Photo','Attire','Ceremony','Reception','Catering','Music','Venue'].map(c=><option key={c}>{c}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="fg"><label className="fl">Event</label><input className="fi" value={form.evt} onChange={e=>setForm(f=>({...f,evt:e.target.value}))}/></div>
+            <div className="fg"><label className="fl">Who</label><input className="fi" value={form.who} onChange={e=>setForm(f=>({...f,who:e.target.value}))}/></div>
+            <div className="row" style={{gap:8,marginTop:4}}>
+              <button className="btn btn-p" onClick={save}>Save</button>
+              <button className="btn btn-g" onClick={()=>setShow(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Registry({data,setData}){
+  const [show,setShow]=useState(false);
+  const [edit,setEdit]=useState(null);
+  const blank={item:'',store:'',price:0,gifted:false,thankYou:false,giftedBy:''};
+  const [form,setForm]=useState(blank);
+  const open=(r=null)=>{setEdit(r);setForm(r?{...r}:blank);setShow(true);};
+  const save=()=>{
+    if(!form.item.trim())return;
+    setData(d=>({...d,registry:edit?d.registry.map(r=>r.id===edit.id?{...form,id:edit.id,price:Number(form.price)}:r):[...d.registry,{...form,id:uid(),price:Number(form.price)}]}));
+    setShow(false);
+  };
+  const del=(id)=>setData(d=>({...d,registry:d.registry.filter(r=>r.id!==id)}));
+
+  const total=data.registry.reduce((s,r)=>s+r.price,0);
+  const gifted=data.registry.filter(r=>r.gifted).reduce((s,r)=>s+r.price,0);
+  const thanked=data.registry.filter(r=>r.gifted&&r.thankYou).length;
+  const giftedCount=data.registry.filter(r=>r.gifted).length;
+
+  return(
+    <div className="fin">
+      <div className="row" style={{marginBottom:22}}>
+        <div>
+          <div className="pey">Gift Tracking</div>
+          <div className="pt" style={{marginBottom:0}}>♟ Registry Board</div>
+        </div>
+        <div className="spacer"/>
+        <button className="btn btn-p" onClick={()=>open()}>+ Add Item</button>
+      </div>
+      <div className="sg3">
+        {[
+          {lbl:'Registry Value',val:$(total),icon:'♔'},
+          {lbl:'Gifts Received',val:`${giftedCount} items (${$(gifted)})`,icon:'♕'},
+          {lbl:'Thank-Yous Sent',val:`${thanked} / ${giftedCount}`,icon:'♖'},
+        ].map((s,i)=>(
+          <div key={i} className="sc" style={{borderLeftColor:'var(--gold)'}}>
+            <div style={{position:'absolute',top:10,right:12,fontSize:32,opacity:.08,fontFamily:'serif'}}>{s.icon}</div>
+            <div className="sc-lbl">{s.lbl}</div>
+            <div className="sc-val">{s.val}</div>
+          </div>
+        ))}
+      </div>
+      <div className="card">
+        <div className="tw">
+          <table>
+            <thead><tr><th>Item</th><th>Store</th><th>Price</th><th>Gifted</th><th>Gifted By</th><th>Thank-You</th><th></th></tr></thead>
+            <tbody>
+              {data.registry.map(r=>(
+                <tr key={r.id}>
+                  <td style={{fontWeight:500}}>♟ {r.item}</td>
+                  <td style={{color:'var(--muted)'}}>{r.store}</td>
+                  <td style={{fontWeight:600}}>{$(r.price)}</td>
+                  <td>
+                    <div className={`cb ${r.gifted?'on':''}`} onClick={()=>setData(d=>({...d,registry:d.registry.map(i=>i.id===r.id?{...i,gifted:!i.gifted,thankYou:!i.gifted?i.thankYou:false}:i)}))}>
+                      {r.gifted&&<span style={{color:'#fff',fontSize:11}}>♟</span>}
+                    </div>
+                  </td>
+                  <td style={{color:'var(--muted)',fontSize:12}}>{r.giftedBy||'-'}</td>
+                  <td>
+                    {r.gifted&&(
+                      <div className={`cb ${r.thankYou?'on':''}`} onClick={()=>setData(d=>({...d,registry:d.registry.map(i=>i.id===r.id?{...i,thankYou:!i.thankYou}:i)}))}>
+                        {r.thankYou&&<span style={{color:'#fff',fontSize:11}}>♟</span>}
+                      </div>
+                    )}
+                  </td>
+                  <td>
+                    <div className="row" style={{gap:6}}>
+                      <button className="btn btn-g btn-sm" onClick={()=>open(r)}>Edit</button>
+                      <button className="btn btn-fs btn-sm" onClick={()=>del(r.id)}>✕</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {show&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShow(false);}}>
+          <div className="modal">
+            <div className="mtitle">{edit?'Edit Item':'♟ Add Registry Item'}</div>
+            <div className="fg"><label className="fl">Item Name</label><input className="fi" value={form.item} onChange={e=>setForm(f=>({...f,item:e.target.value}))}/></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Store</label><input className="fi" value={form.store} onChange={e=>setForm(f=>({...f,store:e.target.value}))}/></div>
+              <div className="fg"><label className="fl">Price ($)</label><input className="fi" type="number" value={form.price} onChange={e=>setForm(f=>({...f,price:e.target.value}))}/></div>
+            </div>
+            <div className="fg">
+              <label style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer',marginBottom:8}}>
+                <div className={`cb ${form.gifted?'on':''}`} onClick={()=>setForm(f=>({...f,gifted:!f.gifted}))}>
+                  {form.gifted&&<span style={{color:'#fff',fontSize:11}}>♟</span>}
+                </div>
+                <span style={{fontSize:13,color:'var(--text)'}}>Gift Received</span>
+              </label>
+              {form.gifted&&(
+                <>
+                  <div className="fg"><label className="fl">Gifted By</label><input className="fi" value={form.giftedBy} onChange={e=>setForm(f=>({...f,giftedBy:e.target.value}))}/></div>
+                  <label style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer'}}>
+                    <div className={`cb ${form.thankYou?'on':''}`} onClick={()=>setForm(f=>({...f,thankYou:!f.thankYou}))}>
+                      {form.thankYou&&<span style={{color:'#fff',fontSize:11}}>♟</span>}
+                    </div>
+                    <span style={{fontSize:13,color:'var(--text)'}}>Thank-You Sent</span>
+                  </label>
+                </>
+              )}
+            </div>
+            <div className="row" style={{gap:8,marginTop:4}}>
+              <button className="btn btn-p" onClick={save}>Save</button>
+              <button className="btn btn-g" onClick={()=>setShow(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SeatingChart({data,setData}){
+  // Safe accessor — works whether seating was already in data or just merged in
+  const getTables=d=>(d.seating&&d.seating.tables)||[];
+  const tables=getTables(data);
+  const [assignModal,setAssignModal]=useState(null);
+  const [selectedGuest,setSelectedGuest]=useState('');
+
+  const updateTable=(id,changes)=>setData(d=>{
+    const tbls=getTables(d);
+    return {...d,seating:{...(d.seating||{}),tables:tbls.map(t=>t.id===id?{...t,...changes}:t)}};
+  });
+  const addTable=()=>{
+    const id=uid();
+    setData(d=>{
+      const tbls=getTables(d);
+      return {...d,seating:{...(d.seating||{}),tables:[...tbls,{id,name:`Table ${tbls.length+1}`,seats:8}]}};
+    });
+  };
+  const removeTable=(id)=>setData(d=>{
+    const tbls=getTables(d);
+    const remaining=tbls.filter(t=>t.id!==id);
+    // Auto-reassign guests that were at the deleted table
+    // Track how many seats are already used at each remaining table (use string keys to avoid int/string mismatch)
+    const used={};
+    remaining.forEach(t=>{used[String(t.id)]=d.guests.filter(g=>String(g.table)===String(t.id)).reduce((s,g)=>s+g.count,0);});
+    let newGuests=d.guests.map(g=>{
+      if(String(g.table)!==String(id))return g;
+      // Find first remaining table with enough free seats
+      const target=remaining.find(t=>(t.seats-(used[String(t.id)]||0))>=g.count);
+      if(target){used[String(target.id)]=(used[String(target.id)]||0)+g.count;return{...g,table:target.id};}
+      return{...g,table:0}; // no room — move to unassigned pool
+    });
+    return{...d,seating:{...(d.seating||{}),tables:remaining},guests:newGuests};
+  });
+
+  const assignGuest=(tableId)=>{
+    if(!selectedGuest)return;
+    setData(d=>({...d,guests:d.guests.map(g=>g.id===Number(selectedGuest)?{...g,table:tableId}:g)}));
+    setSelectedGuest('');setAssignModal(null);
+  };
+  const unassignGuest=(guestId)=>setData(d=>({...d,guests:d.guests.map(g=>g.id===guestId?{...g,table:0}:g)}));
+
+  const totalSeats=tables.reduce((s,t)=>s+t.seats,0);
+  const assigned=data.guests.filter(g=>!!g.table&&tables.some(t=>String(t.id)===String(g.table))).reduce((s,g)=>s+g.count,0);
+  const unassigned=data.guests.filter(g=>!g.table&&g.rsvp!=='Declined').reduce((s,g)=>s+g.count,0);
+
+  const unassignedGuests=data.guests.filter(g=>(!g.table||!tables.some(t=>String(t.id)===String(g.table)))&&g.rsvp!=='Declined');
+
+  return(
+    <div className="fin">
+      <div className="row" style={{marginBottom:22}}>
+        <div>
+          <div className="pey">Floor Plan</div>
+          <div className="pt" style={{marginBottom:0}}>♟ Seating Chart</div>
+        </div>
+        <div className="spacer"/>
+        <button className="btn btn-p" onClick={addTable}>+ Add Table</button>
+      </div>
+      <div className="sg3" style={{marginBottom:20}}>
+        {[
+          {lbl:'Tables',val:tables.length,icon:'♜'},
+          {lbl:'Total Seats',val:totalSeats,icon:'♙'},
+          {lbl:'Unassigned Guests',val:unassigned,icon:'♗'},
+        ].map((s,i)=>(
+          <div key={i} className="sc" style={{borderLeftColor:'var(--gold)'}}>
+            <div style={{position:'absolute',top:10,right:12,fontSize:32,opacity:.08,fontFamily:'serif'}}>{s.icon}</div>
+            <div className="sc-lbl">{s.lbl}</div>
+            <div className="sc-val" style={s.val>0&&s.lbl==='Unassigned Guests'?{color:'#D4B840'}:{}}>{s.val}</div>
+          </div>
+        ))}
+      </div>
+      <div className="seat-room">
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
+          <div style={{fontSize:11,color:'var(--muted)',fontFamily:"'Cinzel',serif",letterSpacing:'.06em',textTransform:'uppercase'}}>
+            ♟ Room View — {tables.length} tables · Drag slider to adjust seats per table
+          </div>
+          <button className="btn btn-p btn-sm" onClick={addTable}>+ Add Table</button>
+        </div>
+        <div className="seat-grid">
+          {tables.map((table,tIdx)=>{
+            const tGuests=data.guests.filter(g=>String(g.table)===String(table.id));
+            const assignedCount=tGuests.reduce((s,g)=>s+g.count,0);
+            return(
+              <div key={table.id} className="seat-card">
+                <input className="seat-name-in" value={table.name} onChange={e=>updateTable(table.id,{name:e.target.value})}/>
+                <div style={{display:'flex',justifyContent:'center',marginBottom:4}}>
+                  <TableSVG seats={table.seats} assignedCount={assignedCount} size={150}/>
+                </div>
+                <div style={{fontSize:11,color:'var(--muted)',marginBottom:4}}>
+                  <span style={{color:'var(--primary)',fontWeight:600}}>{assignedCount}</span> / {table.seats} seats filled
+                </div>
+                <input type="range" min={2} max={14} value={table.seats} className="seat-slider"
+                  onChange={e=>{
+                    const s=Number(e.target.value);
+                    const changes={seats:s};
+                    if(s<=2) changes.name='Sweetheart Table';
+                    else if(table.name==='Sweetheart Table') changes.name=`Table ${tIdx+1}`;
+                    updateTable(table.id,changes);
+                  }}/>
+                <div style={{fontSize:10,color:'var(--muted)',marginBottom:6}}>{table.seats} seats</div>
+                {tGuests.length>0&&(
+                  <div className="seat-glist">
+                    {tGuests.map(g=>(
+                      <div key={g.id} className="seat-grow">
+                        <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',flex:1}}>♟ {g.name}</span>
+                        <button className="seat-unassign" onClick={()=>unassignGuest(g.id)} title="Remove from table">✕</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="row" style={{gap:6,marginTop:8,justifyContent:'center'}}>
+                  <button className="btn btn-g btn-sm" onClick={()=>{setAssignModal(table.id);setSelectedGuest('');}}>+ Guest</button>
+                  <button className="btn btn-fs btn-sm" title="Delete this table (guests will be reassigned)"
+                    style={{fontSize:10,padding:'4px 8px',color:'#C07070'}}
+                    onClick={()=>{
+                      const hasGuests=data.guests.some(g=>String(g.table)===String(table.id));
+                      if(!hasGuests||window.confirm(`Delete "${table.name}"? Guests will be auto-reassigned to other tables with space, or moved to the unassigned pool.`)){
+                        removeTable(table.id);
+                      }
+                    }}>🗑 Delete</button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {assignModal&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setAssignModal(null);}}>
+          <div className="modal">
+            <div className="mtitle">♟ Assign Guest to {tables.find(t=>t.id===assignModal)?.name}</div>
+            <div className="fg">
+              <label className="fl">Select Guest</label>
+              <select className="fi" value={selectedGuest} onChange={e=>setSelectedGuest(e.target.value)}>
+                <option value="">— Choose a guest —</option>
+                {unassignedGuests.map(g=><option key={g.id} value={g.id}>{g.name} ({g.count} {g.count===1?'person':'people'})</option>)}
+              </select>
+            </div>
+            {unassignedGuests.length===0&&<div style={{fontSize:12,color:'var(--muted)',marginBottom:12}}>All guests are already assigned to tables.</div>}
+            <div className="row" style={{gap:8}}>
+              <button className="btn btn-p" onClick={()=>assignGuest(assignModal)} disabled={!selectedGuest}>Assign</button>
+              <button className="btn btn-g" onClick={()=>setAssignModal(null)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Honeymoon({data,setData}){
+  const hm=data.honeymoon||{destination:'',departDate:'',returnDate:'',totalBudget:0,categories:{},expenses:[],packing:[]};
+  // Fixed: always read from d.honeymoon (latest state), never stale closure
+  const updateHm=(changes)=>setData(d=>({...d,honeymoon:{...(d.honeymoon||{}),...changes}}));
+
+  const [showExp,setShowExp]=useState(false);
+  const [editExp,setEditExp]=useState(null);
+  const blankE={cat:'Flights',desc:'',amount:0,date:new Date().toISOString().slice(0,10),paid:false};
+  const [formE,setFormE]=useState(blankE);
+  const [packItem,setPackItem]=useState('');
+
+  const cats=Object.keys(hm.categories||{});
+  const catTot={};
+  (hm.expenses||[]).forEach(e=>{catTot[e.cat]=(catTot[e.cat]||0)+e.amount;});
+  const spent=(hm.expenses||[]).reduce((s,e)=>s+e.amount,0);
+  const paid=(hm.expenses||[]).filter(e=>e.paid).reduce((s,e)=>s+e.amount,0);
+  const budget=hm.totalBudget||0;
+
+  const depart=hm.departDate?new Date(hm.departDate+'T12:00:00'):null;
+  const ret=hm.returnDate?new Date(hm.returnDate+'T12:00:00'):null;
+  const tripDays=depart&&ret?Math.ceil((ret-depart)/86400000):0;
+  const daysUntil=depart?Math.ceil((depart-new Date())/86400000):0;
+  const fmtDate=d=>d?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+
+  const openExp=(e=null)=>{setEditExp(e);setFormE(e?{...e}:blankE);setShowExp(true);};
+  const saveExp=()=>{
+    if(!formE.desc.trim())return;
+    const exps=hm.expenses||[];
+    updateHm({expenses:editExp?exps.map(e=>e.id===editExp.id?{...formE,id:editExp.id,amount:Number(formE.amount)}:e):[...exps,{...formE,id:uid(),amount:Number(formE.amount)}]});
+    setShowExp(false);
+  };
+  const delExp=(id)=>updateHm({expenses:(hm.expenses||[]).filter(e=>e.id!==id)});
+  const togglePack=(id)=>updateHm({packing:(hm.packing||[]).map(p=>p.id===id?{...p,done:!p.done}:p)});
+  const addPack=()=>{
+    if(!packItem.trim())return;
+    updateHm({packing:[...(hm.packing||[]),{id:uid(),item:packItem,done:false}]});
+    setPackItem('');
+  };
+  const delPack=(id)=>updateHm({packing:(hm.packing||[]).filter(p=>p.id!==id)});
+  const packed=(hm.packing||[]).filter(p=>p.done).length;
+
+  return(
+    <div className="fin">
+      <div className="pey">Post-Wedding Travel</div>
+      <div className="pt">♝ Honeymoon Planner</div>
+
+      {/* Hero — display only, no inputs here */}
+      <div className="hm-hero">
+        <HeroBoardCells rows={3} cols={8}/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',position:'relative',zIndex:1}}>
+          <div>
+            <div className="hm-dest">{hm.destination||'Your Honeymoon Destination'}</div>
+            <div className="hm-dates">
+              {depart&&ret
+                ? `${fmtDate(depart)} → ${fmtDate(ret)}`
+                : 'Set your travel dates below ↓'}
+            </div>
+            {tripDays>0&&<div style={{fontSize:11,opacity:.7,marginTop:6,fontFamily:"'Cinzel',serif",letterSpacing:'.04em'}}>
+              {tripDays}-night trip{daysUntil>0?` · ${daysUntil} days away`:''}
+            </div>}
+          </div>
+          <div style={{textAlign:'right'}}>
+            {tripDays>0&&<>
+              <div style={{fontSize:42,fontWeight:700,fontFamily:"'Cinzel',serif",lineHeight:1}}>{tripDays}</div>
+              <div style={{fontSize:10,opacity:.75,textTransform:'uppercase',letterSpacing:'.1em',fontFamily:"'Cinzel',serif"}}>nights</div>
+            </>}
+            <div style={{fontSize:12,opacity:.75,marginTop:6}}>{$(budget)} budget</div>
+          </div>
+        </div>
+        <div className="hm-pieces">♝♛♔♕</div>
+      </div>
+
+      {/* Trip Details — proper form inputs (no overlay styling issues) */}
+      <div className="card" style={{marginBottom:20}}>
+        <div className="ct">✈ Trip Details</div>
+        <div className="fg">
+          <label className="fl">Destination</label>
+          <input className="fi" value={hm.destination||''} placeholder="e.g. Amalfi Coast, Italy"
+            onChange={e=>updateHm({destination:e.target.value})}/>
+        </div>
+        <div className="fr">
+          <div className="fg">
+            <label className="fl">Departure Date</label>
+            <input className="fi" type="date" value={hm.departDate||''}
+              min="2020-01-01" max="2099-12-31"
+              onChange={e=>{const v=e.target.value;if(v&&(parseInt(v)<2020||parseInt(v)>2099))return;updateHm({departDate:v});}}/>
+          </div>
+          <div className="fg">
+            <label className="fl">Return Date</label>
+            <input className="fi" type="date" value={hm.returnDate||''}
+              min="2020-01-01" max="2099-12-31"
+              onChange={e=>{const v=e.target.value;if(v&&(parseInt(v)<2020||parseInt(v)>2099))return;updateHm({returnDate:v});}}/>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="sg">
+        {[
+          {lbl:'Total Budget',val:$(budget),icon:'♔'},
+          {lbl:'Spent',val:$(spent),icon:'♕'},
+          {lbl:'Remaining',val:$(Math.max(0,budget-spent)),col:spent>budget&&budget>0?'#C07070':'var(--gold)',icon:'♖'},
+          {lbl:'Paid So Far',val:$(paid),col:'var(--gold)',icon:'♗'},
+        ].map((s,i)=>(
+          <div key={i} className="sc" style={{borderLeftColor:'var(--gold)'}}>
+            <div style={{position:'absolute',top:10,right:12,fontSize:32,opacity:.08,fontFamily:'serif'}}>{s.icon}</div>
+            <div className="sc-lbl">{s.lbl}</div>
+            <div className="sc-val" style={s.col?{color:s.col}:{}}>{s.val}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Budget + categories */}
+      <div className="cg">
+        <div className="card">
+          <div className="ct">♕ Budget Breakdown</div>
+          {/* Budget slider */}
+          <div className="fg" style={{marginBottom:18}}>
+            <label className="fl">Total Honeymoon Budget</label>
+            <div className="budget-slider-wrap">
+              <input type="range" className="budget-slider" min={0} max={50000} step={500}
+                value={budget} onChange={e=>updateHm({totalBudget:Number(e.target.value)})}/>
+              <span className="budget-slider-val">{$(budget)}</span>
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',fontSize:10,color:'var(--muted)',marginTop:2}}>
+              <span>$0</span><span>$25k</span><span>$50k</span>
+            </div>
+          </div>
+          {/* Progress bar: spent vs budget */}
+          {budget>0&&(
+            <div className="prow" style={{marginBottom:16}}>
+              <div className="phd">
+                <span className="plbl">Total Spent</span>
+                <span className="pamt">{$(spent)} / {$(budget)}</span>
+              </div>
+              <div className="ptrack"><div className="pfill" style={{width:`${Math.min(100,budget?Math.round(spent/budget*100):0)}%`,background:spent>budget?'#C07070':'var(--gold)'}}/></div>
+            </div>
+          )}
+          {/* Per-category breakdown */}
+          {cats.map(c=>{
+            const b=hm.categories[c]||0,a=catTot[c]||0,pct=b?Math.min(100,Math.round(a/b*100)):0;
+            return(
+              <div key={c} className="prow">
+                <div className="phd"><span className="plbl">{c}</span><span className="pamt">{$(a)} / {$(b)}</span></div>
+                <div className="ptrack"><div className="pfill" style={{width:`${pct}%`,background:a>b?'#C07070':'var(--gold)'}}/></div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Packing checklist */}
+        <div className="card">
+          <div className="ct">♜ Packing List
+            <span style={{fontSize:11,color:'var(--muted)',fontFamily:'Inter,sans-serif',fontWeight:400,marginLeft:8}}>
+              {packed}/{(hm.packing||[]).length} packed
+            </span>
+          </div>
+          <div style={{marginBottom:12}}>
+            <div className="ptrack" style={{height:5,borderRadius:3}}>
+              <div className="pfill" style={{width:`${(hm.packing||[]).length?Math.round(packed/(hm.packing||[]).length*100):0}%`,background:'var(--gold)',borderRadius:3}}/>
+            </div>
+          </div>
+          {(hm.packing||[]).map(p=>(
+            <div key={p.id} style={{display:'flex',alignItems:'center',gap:9,marginBottom:8}}>
+              <div className={`cb ${p.done?'on':''}`} onClick={()=>togglePack(p.id)}>
+                {p.done&&<span style={{color:'#fff',fontSize:10,fontWeight:700}}>♟</span>}
+              </div>
+              <span style={{flex:1,fontSize:13,color:'var(--text)',textDecoration:p.done?'line-through':'none',opacity:p.done?.6:1}}>{p.item}</span>
+              <button className="btn btn-fs btn-sm" style={{padding:'2px 6px'}} onClick={()=>delPack(p.id)}>✕</button>
+            </div>
+          ))}
+          <div className="row" style={{gap:8,marginTop:10}}>
+            <input className="fi" value={packItem} placeholder="Add item…" onChange={e=>setPackItem(e.target.value)}
+              onKeyDown={e=>e.key==='Enter'&&addPack()} style={{flex:1}}/>
+            <button className="btn btn-p btn-sm" onClick={addPack}>Add</button>
+          </div>
+        </div>
+      </div>
+
+      {/* Expense ledger */}
+      <div className="card">
+        <div className="row" style={{marginBottom:14}}>
+          <div className="ct" style={{marginBottom:0}}>♞ Expense Log</div>
+          <div className="spacer"/>
+          <button className="btn btn-g btn-sm" onClick={()=>openExp()}>+ Add</button>
+        </div>
+        <div className="tw">
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {(hm.expenses||[]).sort((a,b)=>new Date(b.date)-new Date(a.date)).map(e=>(
+                <tr key={e.id}>
+                  <td style={{color:'var(--muted)'}}>{new Date(e.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td>
+                  <td>{e.desc}</td>
+                  <td><span className="tag">{e.cat}</span></td>
+                  <td style={{fontWeight:600}}>{$(e.amount)}</td>
+                  <td><span className={`badge ${e.paid?'bg':'by'}`}>{e.paid?'Paid':'Pending'}</span></td>
+                  <td><div className="row" style={{gap:6}}>
+                    <button className="btn btn-g btn-sm" onClick={()=>openExp(e)}>Edit</button>
+                    <button className="btn btn-fs btn-sm" onClick={()=>delExp(e.id)}>✕</button>
+                  </div></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {showExp&&(
+        <div className="moverlay" onClick={e=>{if(e.target===e.currentTarget)setShowExp(false);}}>
+          <div className="modal">
+            <div className="mtitle">{editExp?'Edit Expense':'♟ Add Honeymoon Expense'}</div>
+            <div className="fg"><label className="fl">Category</label>
+              <select className="fi" value={formE.cat} onChange={e=>setFormE(f=>({...f,cat:e.target.value}))}>
+                {['Flights','Hotel','Activities','Dining','Shopping','Misc'].map(c=><option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className="fg"><label className="fl">Description</label><input className="fi" value={formE.desc} onChange={e=>setFormE(f=>({...f,desc:e.target.value}))}/></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Amount ($)</label><input className="fi" type="number" value={formE.amount} onChange={e=>setFormE(f=>({...f,amount:e.target.value}))}/></div>
+              <div className="fg"><label className="fl">Date</label><input className="fi" type="date" value={formE.date} onChange={e=>setFormE(f=>({...f,date:e.target.value}))}/></div>
+            </div>
+            <div className="fg">
+              <label style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer'}}>
+                <div className={`cb ${formE.paid?'on':''}`} onClick={()=>setFormE(f=>({...f,paid:!f.paid}))}>
+                  {formE.paid&&<span style={{color:'#fff',fontSize:11}}>✓</span>}
+                </div>
+                <span style={{fontSize:13,color:'var(--text)'}}>Marked as Paid</span>
+              </label>
+            </div>
+            <div className="row" style={{gap:8,marginTop:4}}>
+              <button className="btn btn-p" onClick={saveExp}>Save</button>
+              <button className="btn btn-g" onClick={()=>setShowExp(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Settings({data,setData,theme,setTheme,setOnboarded}){
+  const [calMonth,setCalMonth]=useState(()=>{
+    const d=new Date(data.weddingDate+'T12:00:00');
+    return{y:d.getFullYear(),m:d.getMonth()};
+  });
+  const [localDate,setLocalDate]=useState(data.weddingDate);
+
+  const daysInMonth=(y,m)=>new Date(y,m+1,0).getDate();
+  const firstDay=(y,m)=>new Date(y,m,1).getDay();
+  const today=new Date();
+  const wedding=new Date(data.weddingDate+'T12:00:00');
+
+  const renderCal=()=>{
+    const {y,m}=calMonth;
+    const dim=daysInMonth(y,m);
+    const fd=firstDay(y,m);
+    const cells=[];
+    for(let i=0;i<fd;i++) cells.push(<div key={`e${i}`} className="cal-day empty"/>);
+    for(let d=1;d<=dim;d++){
+      const dt=new Date(y,m,d);
+      const isToday=dt.toDateString()===today.toDateString();
+      const isWedding=dt.toDateString()===wedding.toDateString();
+      cells.push(<div key={d} className={`cal-day ${isToday?'today':''} ${isWedding?'wedding':''}`}>{isWedding?'♔':d}</div>);
+    }
+    return cells;
+  };
+
+  const dLeft=days(data.weddingDate);
+  const weddingStr=new Date(data.weddingDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  return(
+    <div className="fin">
+      <div className="pey">Configuration</div>
+      <div className="pt">♚ Settings</div>
+      <div className="cal-wrap">
+        <div className="cal-hero">
+          <div className="cal-hero-board">
+            {Array.from({length:24}).map((_,i)=>(
+              <div key={i} className={`cal-hero-cell ${(Math.floor(i/8)+i%8)%2===0?'dark':''}`}/>
+            ))}
+          </div>
+          <div className="cal-ring" style={{position:'relative',zIndex:1}}>
+            <div className="cal-ring-n">{dLeft>0?dLeft:0}</div>
+            <div className="cal-ring-l">Days Left</div>
+          </div>
+          <div className="cal-info" style={{position:'relative',zIndex:1}}>
+            <div className="cal-names">♔ {data.partner1} &amp; {data.partner2} ♛</div>
+            <div className="cal-date">{weddingStr}</div>
+            <div className="cal-pills">
+              <span className="cal-pill">♟ {data.guests.filter(g=>g.rsvp==='Confirmed').reduce((s,g)=>s+g.count,0)} Confirmed</span>
+              <span className="cal-pill">♜ {data.vendors.filter(v=>v.status==='Booked'||v.status==='Paid').length} Vendors</span>
+              <span className="cal-pill">♞ {$(data.totalBudget)} Budget</span>
+            </div>
+          </div>
+        </div>
+        <div className="cal-grid">
+          <div className="cal-month-hd">
+            <button className="cal-nav" onClick={()=>setCalMonth(({y,m})=>m===0?{y:y-1,m:11}:{y,m:m-1})}>‹</button>
+            <div className="cal-month-title">{new Date(calMonth.y,calMonth.m).toLocaleDateString('en-US',{month:'long',year:'numeric'})}</div>
+            <button className="cal-nav" onClick={()=>setCalMonth(({y,m})=>m===11?{y:y+1,m:0}:{y,m:m+1})}>›</button>
+          </div>
+          <div className="cal-dow">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=><div key={d}>{d}</div>)}</div>
+          <div className="cal-days">{renderCal()}</div>
+        </div>
+      </div>
+
+      <div className="card" style={{marginBottom:16}}>
+        <div className="ct">♛ Wedding Details</div>
+        <div className="fr">
+          <div className="fg"><label className="fl">Partner 1 Name</label><input className="fi" value={data.partner1} onChange={e=>setData(d=>({...d,partner1:e.target.value}))}/></div>
+          <div className="fg"><label className="fl">Partner 2 Name</label><input className="fi" value={data.partner2} onChange={e=>setData(d=>({...d,partner2:e.target.value}))}/></div>
+        </div>
+        <div className="fr">
+          <div className="fg">
+            <label className="fl">Wedding Date</label>
+            <input className="fi" type="date" value={localDate} onChange={e=>setLocalDate(e.target.value)}
+              onBlur={()=>{if(localDate)setData(d=>({...d,weddingDate:localDate}));}}/>
+          </div>
+          <div className="fg">
+            <label className="fl">Total Budget ($)</label>
+            <input className="fi" type="number" value={data.totalBudget} onChange={e=>setData(d=>({...d,totalBudget:Number(e.target.value)}))}/>
+          </div>
+        </div>
+        <div className="fr">
+          <div className="fg"><label className="fl">Venue Name</label><input className="fi" value={data.venueName||''} onChange={e=>setData(d=>({...d,venueName:e.target.value}))}/></div>
+          <div className="fg"><label className="fl">Venue Guest Capacity</label><input className="fi" type="number" value={data.venueCapacity||''} placeholder="e.g. 120" onChange={e=>setData(d=>({...d,venueCapacity:Number(e.target.value)}))}/></div>
+        </div>
+        {data.venueCapacity>0&&<CapacityBanner data={data}/>}
+      </div>
+
+      <div className="card" style={{marginBottom:16}}>
+        <div className="ct">♜ Data Backup</div>
+        <div style={{fontSize:13,color:'var(--muted)',marginBottom:14,lineHeight:1.6}}>Export your wedding data as a JSON backup or import a previous save to restore all your planning.</div>
+        <div className="row" style={{gap:10,flexWrap:'wrap'}}>
+          <button className="btn btn-g" onClick={()=>{
+            const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+            const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+            a.download=`chess-wedding-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();URL.revokeObjectURL(a.href);
+          }}>⬇ Export JSON Backup</button>
+          <label className="btn btn-g" style={{cursor:'pointer'}}>
+            ⬆ Import Backup
+            <input type="file" accept=".json" style={{display:'none'}} onChange={e=>{
+              const file=e.target.files[0];if(!file)return;
+              const r=new FileReader();r.onload=ev=>{try{setData(JSON.parse(ev.target.result));alert('Backup restored ♔');}catch{alert('Invalid backup file');}};
+              r.readAsText(file);e.target.value='';
+            }}/>
+          </label>
+          <button className="btn btn-g" style={{color:'#C07070',borderColor:'rgba(192,112,112,.35)'}}
+            onClick={()=>{
+              if(window.confirm('Restore all demo data? Your uploaded photos will be kept. All other planning data will reset.')){
+                setData(d=>({...SAMPLE,photos:d.photos}));
+              }
+            }}>↺ Restore Demo Data</button>
+          <button className="btn btn-g" style={{color:'#B05050',borderColor:'rgba(176,80,80,.4)',fontWeight:600}}
+            onClick={()=>{
+              if(window.confirm('⚠️ Wipe ALL data and start completely fresh?\n\nThis permanently deletes everything and cannot be undone. The onboarding wizard will reopen.')){
+                setData(BLANK);
+                setOnboarded(false);
+                try{localStorage.removeItem('chess-wp');localStorage.removeItem('chess-wp-onboarded');}catch{}
+              }
+            }}>🗑 Wipe All Data — Fresh Start</button>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="ct">♝ Color Theme</div>
+        <div style={{fontSize:12,color:'var(--muted)',marginBottom:14}}>Theme can also be switched instantly from the sidebar at any time.</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:14,marginTop:4}}>
+          {THEMES.map(t=>(
+            <div key={t.id} className={`theme-card-item ${theme===t.id?'on':''}`}
+              onClick={()=>setTheme(t.id)}>
+              <div style={{display:'flex',gap:6,marginBottom:10}}>
+                {t.p.map((c,i)=><div key={i} style={{width:24,height:24,borderRadius:4,background:c,border:'1.5px solid rgba(128,128,128,.25)',boxShadow:`0 2px 6px ${c}55`}}/>)}
+              </div>
+              <div style={{fontFamily:"'Cinzel',serif",fontSize:13,color:'var(--text)',fontWeight:600}}>{t.name}</div>
+              <div style={{fontSize:11,color:'var(--muted)',marginTop:3}}>{t.desc}</div>
+              {theme===t.id&&<div style={{fontSize:10,color:'var(--gold)',marginTop:6,fontFamily:"'Cinzel',serif",letterSpacing:'.06em'}}>✓ Active</div>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card" style={{marginTop:16}}>
+        <div className="ct">♟ Tips & Feature Guide</div>
+        <div style={{fontSize:12,color:'var(--muted)',marginBottom:16}}>Quick reference for everything this planner can do.</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:12}}>
+          {[
+            {icon:'↩',title:'Undo Last Move',tip:'Press Ctrl+Z (or ⌘+Z on Mac) anytime, or click the Undo Last Move button in the sidebar. Up to 30 actions can be undone.'},
+            {icon:'📷',title:'Engagement Photos',tip:'Upload couple photos on the Dashboard. After uploading, drag the image to reposition it. Click the pill to swap to a different photo.'},
+            {icon:'♟',title:'Seating Chart',tip:'Assign guests to tables in the Seating tab. Set a table to 2 seats and it auto-renames to "Sweetheart Table." Slide back to 3+ and normal numbering returns.'},
+            {icon:'🏛',title:'Venue Capacity Warnings',tip:'Set your venue guest capacity here in Settings. The dashboard and seating page will show live warnings as confirmed RSVPs approach the limit.'},
+            {icon:'🌴',title:'Honeymoon Planner',tip:'Track your honeymoon destination, travel dates, budget by category, individual expenses, and a packing checklist — all in the Honeymoon tab.'},
+            {icon:'♕',title:'Budget Tracking',tip:'Add budget line items with Paid / Unpaid status. The dashboard donut chart and stat cards update in real time as you log payments.'},
+            {icon:'♗',title:'Guest Management',tip:'Add guests with party sizes and RSVP status. Confirmed guests count toward your venue capacity and seating assignments automatically.'},
+            {icon:'♖',title:'Vendor Board',tip:'Track every vendor with contract amounts, amount paid, and booking status. Outstanding balance is calculated automatically on the dashboard.'},
+            {icon:'♘',title:'Tasks & Timeline',tip:'Use the Tasks tab for to-do items with due dates and priorities. Timeline gives a month-by-month view of your wedding milestones.'},
+            {icon:'♜',title:'Registry',tip:'Log registry items with links and priority levels so you and your partner always know what\'s still needed.'},
+            {icon:'💾',title:'Data Backup',tip:'Export a JSON backup regularly. Use Import Backup to restore from a saved file. Restore Demo Data reloads sample data for exploring features. Wipe All Data starts completely fresh.'},
+            {icon:'🎨',title:'Color Themes',tip:'Switch between Black & Gold, Crimson & Ivory, and Royal Blue & Silver instantly from the sidebar or this page. Your choice is saved automatically.'},
+          ].map(({icon,title,tip})=>(
+            <div key={title} style={{background:'var(--nb)',border:'1px solid var(--border)',borderRadius:10,padding:'12px 14px',display:'flex',gap:12,alignItems:'flex-start'}}>
+              <div style={{fontSize:20,lineHeight:1,flexShrink:0,marginTop:1}}>{icon}</div>
+              <div>
+                <div style={{fontFamily:"'Cinzel',serif",fontSize:12,fontWeight:600,color:'var(--text)',marginBottom:4,letterSpacing:'.03em'}}>{title}</div>
+                <div style={{fontSize:11,color:'var(--muted)',lineHeight:1.55}}>{tip}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const NAV=[
+  {id:'dashboard',label:'Dashboard',piece:'♔',sec:'Overview'},
+  {id:'vendors',label:'Vendors',piece:'♖',sec:'Planning'},
+  {id:'budget',label:'Budget',piece:'♕',sec:'Planning'},
+  {id:'guests',label:'Guests',piece:'♗',sec:'Planning'},
+  {id:'seating',label:'Seating',piece:'♟',sec:'Planning'},
+  {id:'tasks',label:'Tasks',piece:'♘',sec:'Planning'},
+  {id:'timeline',label:'Timeline',piece:'♙',sec:'Planning'},
+  {id:'registry',label:'Registry',piece:'♜',sec:'Registry'},
+  {id:'honeymoon',label:'Honeymoon',piece:'♝',sec:'Special'},
+  {id:'settings',label:'Settings',piece:'♚',sec:'Config'},
+];
+
+function App(){
+  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('chess-wp-theme')||'gold';}catch{return 'gold';}});
+  const [page,setPage]=useState('dashboard');
+  const [data,setDataRaw]=useState(()=>{
+    try{
+      const s=localStorage.getItem('chess-wp');
+      if(!s)return SAMPLE;
+      const loaded=JSON.parse(s);
+      // Merge any fields added after first save so old data stays compatible
+      return {
+        ...loaded,
+        seating:      loaded.seating      ?? SAMPLE.seating,
+        honeymoon:    loaded.honeymoon    ?? SAMPLE.honeymoon,
+        venueCapacity:loaded.venueCapacity?? SAMPLE.venueCapacity,
+        venueName:    loaded.venueName    ?? SAMPLE.venueName,
+        budgets:      loaded.budgets      ?? SAMPLE.budgets,
+        expenses:     loaded.expenses     ?? SAMPLE.expenses,
+      };
+    }catch{return SAMPLE;}
+  });
+  const [history,setHistory]=useState([]);
+  const [undoMsg,setUndoMsg]=useState(false);
+  const [sidebarOpen,setSidebarOpen]=useState(false);
+  const [onboarded,setOnboarded]=useState(()=>{try{return!!localStorage.getItem('chess-wp-onboarded');}catch{return false;}});
+
+  // Wrap setData to record undo history
+  const setData=useCallback((updater)=>{
+    setDataRaw(prev=>{
+      const next=typeof updater==='function'?updater(prev):updater;
+      setHistory(h=>[...h.slice(-29),prev]);
+      return next;
+    });
+  },[]);
+
+  const undo=useCallback(()=>{
+    setHistory(h=>{
+      if(!h.length)return h;
+      const prev=h[h.length-1];
+      setDataRaw(prev);
+      setUndoMsg(true);
+      setTimeout(()=>setUndoMsg(false),2200);
+      return h.slice(0,-1);
+    });
+  },[]);
+
+  // Ctrl+Z / Cmd+Z
+  useEffect(()=>{
+    const handler=e=>{
+      if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.shiftKey){e.preventDefault();undo();}
+    };
+    document.addEventListener('keydown',handler);
+    return()=>document.removeEventListener('keydown',handler);
+  },[undo]);
+
+  useEffect(()=>{
+    document.documentElement.setAttribute('data-theme',theme);
+    try{localStorage.setItem('chess-wp-theme',theme);}catch{}
+  },[theme]);
+
+  useEffect(()=>{
+    try{localStorage.setItem('chess-wp',JSON.stringify(data));}catch{}
+  },[data]);
+
+  const navigate=(id)=>{setPage(id);setSidebarOpen(false);};
+  const d=days(data.weddingDate);
+  const sections=[...new Set(NAV.map(n=>n.sec))];
+
+  const renderPage=()=>{
+    if(page==='dashboard') return <Dashboard data={data} theme={theme} setData={setData}/>;
+    if(page==='vendors')   return <Vendors data={data} setData={setData}/>;
+    if(page==='budget')    return <Budget data={data} setData={setData} theme={theme}/>;
+    if(page==='guests')    return <Guests data={data} setData={setData}/>;
+    if(page==='tasks')     return <Tasks data={data} setData={setData}/>;
+    if(page==='timeline')  return <Timeline data={data} setData={setData}/>;
+    if(page==='seating')   return <SeatingChart data={data} setData={setData}/>;
+    if(page==='registry')  return <Registry data={data} setData={setData}/>;
+    if(page==='honeymoon') return <Honeymoon data={data} setData={setData}/>;
+    if(page==='settings')  return <Settings data={data} setData={setData} theme={theme} setTheme={setTheme} setOnboarded={setOnboarded}/>;
+    return null;
+  };
+
+  return(
+    <div className="app">
+      {/* Onboarding */}
+      {!onboarded&&<OnboardingWizard data={data} setData={setData} onComplete={()=>{try{localStorage.setItem('chess-wp-onboarded','1');}catch{}setOnboarded(true);}}/>}
+
+      {/* Undo toast */}
+      {undoMsg&&<div className="undo-toast">↩ Move undone (Ctrl+Z)</div>}
+
+      {/* Mobile top bar */}
+      <div className="mob-bar">
+        <button className="hmbg" onClick={()=>setSidebarOpen(o=>!o)}>☰</button>
+        <div style={{fontFamily:"'Cinzel',serif",fontSize:14,color:'var(--text)',letterSpacing:'.04em'}}>
+          <span style={{color:'var(--gold)'}}>♔</span> Chess Wedding
+        </div>
+        <div className="spacer"/>
+        {history.length>0&&<button className="btn btn-g btn-sm" onClick={undo} title="Undo (Ctrl+Z)" style={{gap:4}}>↩ Undo</button>}
+      </div>
+
+      {/* Sidebar overlay (mobile) */}
+      {sidebarOpen&&<div className="sb-overlay" onClick={()=>setSidebarOpen(false)}/>}
+
+      <div className={`sidebar ${sidebarOpen?'open':''}`}>
+        <div className="sb-header">
+          <div className="sb-chess-strip">
+            {Array.from({length:8}).map((_,i)=><div key={i} className={`sb-chess-cell ${i%2===0?'w':''}`}/>)}
+          </div>
+          <div className="sb-logo">
+            <span className="accent">♔</span> Chess Wedding
+            <br/><span style={{fontSize:13,letterSpacing:'.02em',fontFamily:'Inter,sans-serif',fontWeight:400}}>Planner</span>
+          </div>
+          <div className="sb-days">
+            {d>0?`${d} days to go`:'Your big day is here! ♛'}
+          </div>
+        </div>
+        {/* ── Theme Picker ── */}
+        <div style={{padding:'10px 10px 6px',borderBottom:'1px solid var(--border)'}}>
+          <div style={{fontSize:9,letterSpacing:'.15em',textTransform:'uppercase',color:'var(--muted)',padding:'0 2px 6px',fontWeight:600,fontFamily:"'Cinzel',serif"}}>Color Theme</div>
+          {THEMES.map(t=>(
+            <div key={t.id} className={`theme-pick-row ${theme===t.id?'on':''}`} onClick={()=>setTheme(t.id)}>
+              <div className="theme-pick-dot" style={{background:t.p[0]}}/>
+              <span className="theme-pick-name" style={{color:theme===t.id?'#fff':'var(--muted)'}}>{t.name}</span>
+              {theme===t.id&&<span className="theme-pick-check">✓</span>}
+            </div>
+          ))}
+        </div>
+        <div className="sb-nav">
+          {sections.map(sec=>(
+            <div key={sec}>
+              <div className="nav-sec">{sec}</div>
+              {NAV.filter(n=>n.sec===sec).map(n=>(
+                <div key={n.id} className={`nav-item ${page===n.id?'on':''}`} onClick={()=>navigate(n.id)}>
+                  <span className="nav-piece">{n.piece}</span>
+                  {n.label}
+                </div>
+              ))}
+            </div>
+          ))}
+          {history.length>0&&(
+            <div style={{padding:'12px 10px 8px'}}>
+              <button className="btn btn-g btn-sm" onClick={undo} style={{width:'100%',justifyContent:'center',gap:5}}>
+                ↩ Undo Last Move
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="main">
+        <div className="content">
+          {renderPage()}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const root=ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
