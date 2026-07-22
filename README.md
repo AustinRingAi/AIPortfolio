@@ -1,1 +1,1 @@
-These .html files are personal projects and digital products that I created entirely with the use of Claude Code. You can download them and open them in Google Chrome or any other web browser to see the website and application.
+These .html files are personal projects and digital products that I created entirely with the use of Claude Code, ChatGPT, and other Ai tools. You can download them and open them in Google Chrome or any other web browser to see the website and application.
